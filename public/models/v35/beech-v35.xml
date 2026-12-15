@@ -1,0 +1,972 @@
+<?xml version="1.0"?>
+<PropertyList>
+    <path>beech35.ac</path>
+
+    <model>
+        <usage>interior</usage>
+        <path>Models/a35-interior.xml</path>
+    </model>
+
+    <specular>
+        <red-prop>specular/red</red-prop>
+        <green-prop>specular/green</green-prop>
+        <blue-prop>specular/blue</blue-prop>
+    </specular>
+
+    <emission>
+        <red-prop>emission/red</red-prop>
+        <green-prop>emission/green</green-prop>
+        <blue-prop>emission/blue</blue-prop>
+    </emission>
+
+    <!-- Livery -->
+    <nasal>
+        <load>
+            var livery_update = aircraft.livery_update.new("Models/Liveries");
+        </load>
+
+        <unload>
+            livery_update.stop();
+        </unload>
+    </nasal>
+
+    <!-- immatriculation -->
+    <text>
+        <name>LHreg</name>
+        <offsets>
+            <x-m>5.228</x-m>
+            <y-m>.3816</y-m>
+            <z-m>.067151</z-m>
+            <roll-deg>0</roll-deg>
+            <pitch-deg>0</pitch-deg>
+            <heading-deg>7.65</heading-deg>
+        </offsets>
+        <alignment>center-center</alignment>
+        <axis-alignment>xz-plane</axis-alignment>
+        <type type="string">text-value</type>
+        <property type="string">sim/multiplay/generic/string[0]</property>
+        <format type="string">%.7s</format>
+        <font>arial_black.txf</font>
+        <character-size>0.4</character-size>
+        <character-aspect-ratio type="double">1.5</character-aspect-ratio>
+        <font-resolution>
+            <width type="int">128</width>
+            <height type="int">128</height>
+        </font-resolution>
+    </text>
+    <animation>
+        <type>material</type>
+         <object-name>LHreg</object-name>
+         <object-name>RHreg</object-name>
+        <emission>
+            <red>0</red>
+            <green>0</green>
+            <blue>0</blue>
+        </emission>
+        <ambient>
+            <red-prop>sim/multiplay/generic/float[1]</red-prop>
+            <green-prop>sim/multiplay/generic/float[2]</green-prop>
+            <blue-prop>sim/multiplay/generic/float[3]</blue-prop>
+        </ambient>
+        <diffuse>
+            <red-prop>sim/multiplay/generic/float[1]</red-prop>
+            <green-prop>sim/multiplay/generic/float[2]</green-prop>
+            <blue-prop>sim/multiplay/generic/float[3]</blue-prop>
+        </diffuse>
+        <specular>
+            <red-prop>sim/multiplay/generic/float[1]</red-prop>
+            <green-prop>sim/multiplay/generic/float[2]</green-prop>
+            <blue-prop>sim/multiplay/generic/float[3]</blue-prop>
+        </specular>
+    </animation>
+
+    <animation>
+        <type>material</type>
+        <texture-prop>texture</texture-prop>
+        <texture>Models/Liveries/redstripe.png</texture>
+        <property-base>sim/model/livery</property-base>
+
+        <object-name>fuselage</object-name>
+        <object-name>wing</object-name>
+        <object-name>rightaileron</object-name>
+        <object-name>rightflap</object-name>
+        <object-name>leftaileron</object-name>
+        <object-name>leftflap</object-name>
+        <object-name>tail</object-name>
+        <object-name>leftruddervator</object-name>
+        <object-name>rightruddervator</object-name>
+        <object-name>nosecone</object-name>
+        <object-name>noseprojection</object-name>
+        <object-name>LGearDoor2</object-name>
+        <object-name>LGearDoor1</object-name>
+        <object-name>RGearDoor2</object-name>
+        <object-name>RGearDoor1</object-name>
+        <object-name>LGChassisLeft</object-name>
+        <object-name>LGLeft</object-name>
+        <object-name>LGChassisRight</object-name>
+        <object-name>LGRight</object-name>
+        <object-name>NGChassis</object-name>
+        <object-name>NoseGear</object-name>
+        <object-name>leftcowlflap</object-name>
+        <object-name>rightcowlflap</object-name>
+        <object-name>cowlflapint</object-name>
+        <object-name>NGDoorLeft</object-name>
+        <object-name>NGDoorRight</object-name>
+        <object-name>frontdoor</object-name>
+        <object-name>baggagedoor</object-name>
+        <object-name>windowframe</object-name>
+    </animation>
+
+    <effect>
+        <inherits-from>Models/Effects/bonanza-reflect</inherits-from>
+        <object-name>pitottube</object-name>
+        <object-name>cowlpipe</object-name>
+    </effect>
+
+    <effect>
+        <inherits-from>Models/Effects/bonanza-reflect-ext</inherits-from>
+        <object-name>fuselage</object-name>
+        <object-name>wing</object-name>
+        <object-name>rightaileron</object-name>
+        <object-name>rightflap</object-name>
+        <object-name>leftaileron</object-name>
+        <object-name>leftflap</object-name>
+        <object-name>tail</object-name>
+        <object-name>leftruddervator</object-name>
+        <object-name>rightruddervator</object-name>
+        <object-name>nosecone</object-name>
+        <object-name>noseprojection</object-name>
+        <object-name>LGearDoor2</object-name>
+        <object-name>LGearDoor1</object-name>
+        <object-name>RGearDoor2</object-name>
+        <object-name>RGearDoor1</object-name>
+        <object-name>LGChassisLeft</object-name>
+        <object-name>LGChassisRight</object-name>
+        <object-name>NGChassis</object-name>
+        <object-name>leftcowlflap</object-name>
+        <object-name>rightcowlflap</object-name>
+        <object-name>cowlflapint</object-name>
+        <object-name>NGDoorLeft</object-name>
+        <object-name>NGDoorRight</object-name>
+        <object-name>frontdoor</object-name>
+        <object-name>baggagedoor</object-name>
+        <object-name>lndlightL</object-name>
+        <object-name>lndlightR</object-name>
+        <object-name>windowframe</object-name>
+        <object-name>pitottube</object-name>
+        <object-name>doorlatch</object-name>
+        <object-name>doorlatch2</object-name>
+    </effect>
+
+    <!--<animation>
+        <type>shader</type>
+        <shader>chrome</shader>
+        <texture>Aircraft/Generic/Effects/glass_shader.png</texture>
+        <object-name>rearwindow</object-name>
+        <object-name>frontwindow</object-name>
+        <object-name>frontwindowright</object-name>
+        <object-name>windshield</object-name>
+    </animation>-->
+
+    <effect>
+        <inherits-from>Models/Effects/bonanza-glass</inherits-from>
+        <object-name>rearwindow</object-name>
+        <object-name>frontwindow</object-name>
+        <object-name>frontwindowright</object-name>
+        <object-name>windshield</object-name>
+        <object-name>lndlightglassL</object-name>
+        <object-name>lndlightglassR</object-name>
+        <object-name>navlightglassL</object-name>
+        <object-name>navlightglassR</object-name>
+        <object-name>beacon</object-name>
+    </effect>
+
+    <effect>
+        <inherits-from>Models/Effects/bonanza-glass-int</inherits-from>
+        <object-name>rearwindowint</object-name>
+        <object-name>frontwindowint</object-name>
+        <object-name>frontwindowrightint</object-name>
+        <object-name>windshieldint</object-name>
+    </effect>
+
+    <animation>
+        <type>noshadow</type>
+        <object-name>rearwindow</object-name>
+        <object-name>frontwindow</object-name>
+        <object-name>frontwindowright</object-name>
+        <object-name>windshield</object-name>
+        <object-name>rearwindowint</object-name>
+        <object-name>frontwindowint</object-name>
+        <object-name>frontwindowrightint</object-name>
+        <object-name>windshieldint</object-name>
+        <object-name>lndlightglassL</object-name>
+        <object-name>lndlightglassR</object-name>
+        <object-name>lndlightL</object-name>
+        <object-name>lndlightR</object-name>
+    </animation>
+
+    <animation>
+        <type>select</type>
+        <object-name>propeller</object-name>
+        <condition>
+            <less-than>
+                <property>engines/engine[0]/rpm</property>
+                <value>400</value>
+            </less-than>
+        </condition>
+    </animation>
+
+    <animation>
+        <type>select</type>
+        <object-name>propdisk</object-name>
+        <condition>
+            <greater-than>
+                <property>engines/engine[0]/rpm</property>
+                <value>400</value>
+            </greater-than>
+        </condition>
+    </animation>
+
+
+    <animation>
+        <type>spin</type>
+        <object-name>propeller</object-name>
+        <property>engines/engine/rpm</property>
+        <factor>-1</factor>
+        <center>
+            <x-m>0</x-m>
+            <y-m>0</y-m>
+            <z-m>0</z-m>
+        </center>
+        <axis>
+            <x>1</x>
+            <y>0</y>
+            <z>0</z>
+        </axis>
+    </animation>
+    <animation>
+        <type>spin</type>
+        <object-name>propdisk</object-name>
+        <property>engines/engine/rpm</property>
+        <factor>-.1</factor>
+        <center>
+            <x-m>0</x-m>
+            <y-m>0</y-m>
+            <z-m>0</z-m>
+        </center>
+        <axis>
+            <x>1</x>
+            <y>0</y>
+            <z>0</z>
+        </axis>
+    </animation>
+
+
+    <animation>
+        <type>rotate</type>
+        <object-name>leftflap</object-name>
+        <property>surface-positions/flap-pos-norm</property>
+        <factor>30</factor>
+        <axis>
+            <x1-m>3.19109</x1-m>
+            <y1-m>-2.67032</y1-m>
+            <z1-m>-.1963322</z1-m>
+
+            <x2-m>3.41456</x2-m>
+            <y2-m>-.5574762</y2-m>
+            <z2-m>-.4215447</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>rightflap</object-name>
+        <property>surface-positions/flap-pos-norm</property>
+        <factor>-30</factor>
+        <axis>
+            <x1-m>3.19109</x1-m>
+            <y1-m>2.67032</y1-m>
+            <z1-m>-.1963322</z1-m>
+
+            <x2-m>3.41456</x2-m>
+            <y2-m>.5574762</y2-m>
+            <z2-m>-.4215447</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>leftcowlflap</object-name>
+        <property>controls/engines/engine/cowl-flaps-norm</property>
+        <factor>30</factor>
+        <axis>
+            <x1-m>1.34799</x1-m>
+            <y1-m>-.3793572</y1-m>
+            <z1-m>-.5466345</z1-m>
+
+            <x2-m>1.34799</x2-m>
+            <y2-m>-.1969489</y2-m>
+            <z2-m>-.6282494</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>rightcowlflap</object-name>
+        <property>controls/engines/engine/cowl-flaps-norm</property>
+        <factor>-30</factor>
+        <axis>
+            <x1-m>1.34799</x1-m>
+            <y1-m>.3793572</y1-m>
+            <z1-m>-.5466345</z1-m>
+
+            <x2-m>1.34799</x2-m>
+            <y2-m>.1969489</y2-m>
+            <z2-m>-.6282494</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>leftaileron</object-name>
+        <property>surface-positions/left-aileron-pos-norm</property>
+        <factor>-20</factor>
+        <axis>
+            <x1-m>3.12328</x1-m>
+            <y1-m>-2.67032</y1-m>
+            <z1-m>-.2515406</z1-m>
+
+            <x2-m>2.89918</x2-m>
+            <y2-m>-4.62675</y2-m>
+            <z2-m>-.022788</z2-m>
+        </axis>
+    </animation>
+
+
+
+    <animation>
+        <type>rotate</type>
+        <object-name>rightaileron</object-name>
+        <property>surface-positions/right-aileron-pos-norm</property>
+        <factor>20</factor>
+        <axis>
+            <x1-m>3.12328</x1-m>
+            <y1-m>2.67032</y1-m>
+            <z1-m>-.2515406</z1-m>
+
+            <x2-m>2.89918</x2-m>
+            <y2-m>4.62675</y2-m>
+            <z2-m>-.022788</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>leftruddervator</object-name>
+        <property>surface-positions/rvator-left-pos-norm</property>
+        <factor>20</factor>
+        <axis>
+            <x1-m>7.03682</x1-m>
+            <y1-m>-1.38305</y1-m>
+            <z1-m>1.10876</z1-m>
+
+            <x2-m>7.025</x2-m>
+            <y2-m>-.1284157</y2-m>
+            <z2-m>.3738125</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>rightruddervator</object-name>
+        <property>surface-positions/rvator-right-pos-norm</property>
+        <factor>-20</factor>
+        <axis>
+            <x1-m>7.03682</x1-m>
+            <y1-m>1.38305</y1-m>
+            <z1-m>1.10876</z1-m>
+
+            <x2-m>7.025</x2-m>
+            <y2-m>.1284157</y2-m>
+            <z2-m>.3738125</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>LGearDoor1</object-name>
+        <property>gear/gear[0]/position-norm</property>
+        <axis>
+            <x1-m>3.099</x1-m>
+            <y1-m>1.6519</y1-m>
+            <z1-m>-.4607842</z1-m>
+
+            <x2-m>2.42304</x2-m>
+            <y2-m>1.6519</y2-m>
+            <z2-m>-.4672055</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>0</dep></entry>
+            <entry><ind>.5</ind><dep>-81</dep></entry>
+            <entry><ind>1</ind><dep>-81</dep></entry>
+        </interpolation>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>LGearDoor2</object-name>
+        <property>gear/gear[0]/position-norm</property>
+        <axis>
+            <x1-m>2.47433</x1-m>
+            <y1-m>.6454892</y1-m>
+            <z1-m>-.6001855</z1-m>
+
+            <x2-m>3.05106</x2-m>
+            <y2-m>.6292573</y2-m>
+            <z2-m>-.5932946</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>0</dep></entry>
+            <entry><ind>.2</ind><dep>-90</dep></entry>
+            <entry><ind>.8</ind><dep>-90</dep></entry>
+            <entry><ind>1</ind><dep>0</dep></entry>
+        </interpolation>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>RGearDoor1</object-name>
+        <property>gear/gear[0]/position-norm</property>
+        <axis>
+            <x1-m>3.099</x1-m>
+            <y1-m>-1.6519</y1-m>
+            <z1-m>-.4607842</z1-m>
+
+            <x2-m>2.42304</x2-m>
+            <y2-m>-1.6519</y2-m>
+            <z2-m>-.4672055</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>0</dep></entry>
+            <entry><ind>.5</ind><dep>81</dep></entry>
+            <entry><ind>1</ind><dep>81</dep></entry>
+        </interpolation>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>RGearDoor2</object-name>
+        <property>gear/gear[0]/position-norm</property>
+        <axis>
+            <x1-m>2.47433</x1-m>
+            <y1-m>-.6454892</y1-m>
+            <z1-m>-.6001855</z1-m>
+
+            <x2-m>3.05106</x2-m>
+            <y2-m>-.6292573</y2-m>
+            <z2-m>-.5932946</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>0</dep></entry>
+            <entry><ind>.2</ind><dep>90</dep></entry>
+            <entry><ind>.8</ind><dep>90</dep></entry>
+            <entry><ind>1</ind><dep>0</dep></entry>
+        </interpolation>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>LGRight</object-name>
+        <object-name>LGChassisRight</object-name>
+        <property>gear/gear[0]/position-norm</property>
+        <axis>
+            <x1-m>2.80422</x1-m>
+            <y1-m>1.55981</y1-m>
+            <z1-m>-.378781</z1-m>
+
+            <x2-m>2.72843</x2-m>
+            <y2-m>1.55981</y2-m>
+            <z2-m>-.378781</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>83</dep></entry>
+            <entry><ind>.5</ind><dep>0</dep></entry>
+            <entry><ind>1</ind><dep>0</dep></entry>
+        </interpolation>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>LGLeft</object-name>
+        <object-name>LGChassisLeft</object-name>
+        <property>gear/gear[0]/position-norm</property>
+        <axis>
+            <x1-m>2.80422</x1-m>
+            <y1-m>-1.55981</y1-m>
+            <z1-m>-.378781</z1-m>
+
+            <x2-m>2.72843</x2-m>
+            <y2-m>-1.55981</y2-m>
+            <z2-m>-.378781</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>-83</dep></entry>
+            <entry><ind>.5</ind><dep>0</dep></entry>
+            <entry><ind>1</ind><dep>0</dep></entry>
+        </interpolation>
+    </animation>
+
+    <animation>
+        <type>translate</type>
+        <object-name>LGLeft</object-name>
+        <object-name>LGChassisLeft</object-name>
+        <property>gear/gear[2]/compression-norm</property>
+        <axis>
+            <x1-m>2.76055</x1-m>
+            <y1-m>-1.58882</y1-m>
+            <z1-m>-.6982116</z1-m>
+
+            <x2-m>2.75978</x2-m>
+            <y2-m>-1.59274</y2-m>
+            <z2-m>-.6514093</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>0</dep></entry>
+            <entry><ind>1</ind><dep>.1</dep></entry>
+        </interpolation>
+    </animation>
+    <animation>
+        <type>translate</type>
+        <object-name>LGRight</object-name>
+        <object-name>LGChassisRight</object-name>
+        <property>gear/gear[1]/compression-norm</property>
+        <axis>
+            <x1-m>2.76055</x1-m>
+            <y1-m>1.58882</y1-m>
+            <z1-m>-.6982116</z1-m>
+
+            <x2-m>2.75978</x2-m>
+            <y2-m>1.59274</y2-m>
+            <z2-m>-.6514093</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>0</dep></entry>
+            <entry><ind>1</ind><dep>.1</dep></entry>
+        </interpolation>
+    </animation>
+    <animation>
+        <type>translate</type>
+        <object-name>NoseGear</object-name>
+        <object-name>NGChassis</object-name>
+        <property>gear/gear[0]/compression-norm</property>
+        <factor>-.45</factor>
+        <axis>
+            <x1-m>.5890513</x1-m>
+            <y1-m>.00311665</y1-m>
+            <z1-m>-.9135096</z1-m>
+
+            <x2-m>.5758244</x2-m>
+            <y2-m>.00311665</y2-m>
+            <z2-m>-1.00834</z2-m>
+        </axis>
+    </animation>
+    <!--<animation>
+        <type>rotate</type>
+        <object-name>NoseGear</object-name>
+        <object-name>NGChassis</object-name>
+        <property>gear/gear[0]/turn-pos-norm</property>
+        <factor>-90</factor>
+        <axis>
+            <x1-m>.5890513</x1-m>
+            <y1-m>.00311665</y1-m>
+            <z1-m>-.9135096</z1-m>
+
+            <x2-m>.5758244</x2-m>
+            <y2-m>.00311665</y2-m>
+            <z2-m>-1.00834</z2-m>
+        </axis>
+    </animation>-->
+
+    <animation>
+        <type>rotate</type>
+        <object-name>NGDoorRight</object-name>
+        <property>gear/gear[0]/position-norm</property>
+        <axis>
+            <x1-m>1.46725</x1-m>
+            <y1-m>.0996326</y1-m>
+            <z1-m>-.6543324</z1-m>
+
+            <x2-m>.4883231</x2-m>
+            <y2-m>.1020363</y2-m>
+            <z2-m>-.5074871</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>0</dep></entry>
+            <entry><ind>.5</ind><dep>-90</dep></entry>
+            <entry><ind>1</ind><dep>-90</dep></entry>
+        </interpolation>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>NGDoorLeft</object-name>
+        <property>gear/gear[0]/position-norm</property>
+        <axis>
+            <x1-m>1.46725</x1-m>
+            <y1-m>-.0996326</y1-m>
+            <z1-m>-.6543324</z1-m>
+
+            <x2-m>.4883231</x2-m>
+            <y2-m>-.1020363</y2-m>
+            <z2-m>-.5074871</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>0</dep></entry>
+            <entry><ind>.5</ind><dep>90</dep></entry>
+            <entry><ind>1</ind><dep>90</dep></entry>
+        </interpolation>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>NoseGear</object-name>
+        <object-name>NGChassis</object-name>
+        <property>gear/gear[0]/position-norm</property>
+        <axis>
+            <x1-m>.6331722</x1-m>
+            <y1-m>.324972</y1-m>
+            <z1-m>-.4522645</z1-m>
+
+            <x2-m>.6331722</x2-m>
+            <y2-m>-.324972</y2-m>
+            <z2-m>-.4522645</z2-m>
+        </axis>
+        <interpolation>
+            <entry><ind>0</ind><dep>100</dep></entry>
+            <entry><ind>.2</ind><dep>100</dep></entry>
+            <entry><ind>1</ind><dep>0</dep></entry>
+        </interpolation>
+    </animation>
+
+    <animation>
+        <type>spin</type>
+        <object-name>NoseGear</object-name>
+        <property>gear/gear[0]/rollspeed-ms</property>
+        <factor>30</factor>
+
+        <axis>
+            <x1-m>.5241962</x1-m>
+            <y1-m>.0492601</y1-m>
+            <z1-m>-1.24366</z1-m>
+
+            <x2-m>.5241962</x2-m>
+            <y2-m>-.0327751</y2-m>
+            <z2-m>-1.24366</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>spin</type>
+        <object-name>LGLeft</object-name>
+        <property>gear/gear[1]/rollspeed-ms</property>
+        <factor>30</factor>
+
+        <axis>
+            <x1-m>2.76632</x1-m>
+            <y1-m>-1.38748</y1-m>
+            <z1-m>-.9539787</z1-m>
+
+            <x2-m>2.76632</x2-m>
+            <y2-m>-1.49815</y2-m>
+            <z2-m>-.9539787</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>spin</type>
+        <object-name>LGRight</object-name>
+        <property>gear/gear[1]/rollspeed-ms</property>
+        <factor>-30</factor>
+
+        <axis>
+            <x1-m>2.76632</x1-m>
+            <y1-m>1.38748</y1-m>
+            <z1-m>-.9539787</z1-m>
+
+            <x2-m>2.76632</x2-m>
+            <y2-m>1.49815</y2-m>
+            <z2-m>-.9539787</z2-m>
+        </axis>
+    </animation>
+
+
+    <!-- doors -->
+    <animation>
+        <type>rotate</type>
+        <object-name>frontdoor</object-name>
+        <object-name>frontdoorinner</object-name>
+        <object-name>frontwindowright</object-name>
+        <object-name>frontwindowrightint</object-name>
+        <object-name>doorlatch</object-name>
+        <object-name>doorhandle</object-name>
+        <property>model/doors/position[0]</property>
+        <factor>-80</factor>
+
+        <axis>
+            <x1-m>1.90631</x1-m>
+            <y1-m>.5415388</y1-m>
+            <z1-m>.1800391</z1-m>
+
+            <x2-m>1.90631</x2-m>
+            <y2-m>.5634201</y2-m>
+            <z2-m>-.00711347</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>pick</type>
+        <object-name>frontdoor</object-name>
+        <object-name>frontdoorinner</object-name>
+        <object-name>frontwindowright</object-name>
+        <object-name>frontwindowrightint</object-name>
+
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>property-toggle</command>
+                <property>model/doors/position[0]</property>
+            </binding>
+        </action>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>baggagedoor</object-name>
+        <object-name>baggagedoorint</object-name>
+        <property>model/doors/position[1]</property>
+        <factor>-80</factor>
+
+        <axis>
+            <x1-m>3.66013</x1-m>
+            <y1-m>.5560072</y1-m>
+            <z1-m>.0131998</z1-m>
+
+            <x2-m>3.66013</x2-m>
+            <y2-m>.5550566</y2-m>
+            <z2-m>-.1784444</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>pick</type>
+        <object-name>baggagedoor</object-name>
+        <object-name>baggagedoorint</object-name>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>property-toggle</command>
+                <property>model/doors/position[1]</property>
+            </binding>
+        </action>
+    </animation>
+
+    <!-- Lightmap stuff -->
+    <effect>
+        <inherits-from>Effects/lightmap</inherits-from>
+        <parameters>
+            <texture n="1">
+                <image>Models/Effects/Textures/lightmapint.png</image>
+            </texture>
+            <factor><use>systems/electrical/outputs/dome-light</use></factor>
+        </parameters>
+        <object-name>frontdoorinner</object-name>
+        <object-name>baggagedoorint</object-name>
+    </effect>
+
+    <animation>
+        <type>material</type>
+        <object-name>windowframe</object-name>
+        <condition>
+            <equals>
+                <property>systems/electrical/outputs/dome-light</property>
+                <value>1</value>
+            </equals>
+        </condition>
+        <emission>
+            <red>.3</red>
+            <green>.2</green>
+            <blue>0</blue>
+        </emission>
+    </animation>
+
+
+    <!-- Lights -->
+    <animation>
+        <type>material</type>
+        <object-name>lndlightL</object-name>
+        <object-name>lndlightglassL</object-name>
+        <condition>
+            <equals>
+                <property>controls/lighting/landing-light[0]</property>
+                <value>true</value>
+            </equals>
+        </condition>
+        <emission>
+            <red>1</red>
+            <green>1</green>
+            <blue>1</blue>
+        </emission>
+    </animation>
+    <animation>
+        <type>material</type>
+        <object-name>lndlightR</object-name>
+        <object-name>lndlightglassR</object-name>
+        <condition>
+            <equals>
+                <property>controls/lighting/landing-light[1]</property>
+                <value>true</value>
+            </equals>
+        </condition>
+        <emission>
+            <red>1</red>
+            <green>1</green>
+            <blue>1</blue>
+        </emission>
+    </animation>
+    <animation>
+        <type>material</type>
+        <object-name>navlightbulbL</object-name>
+        <object-name>navlightglassL</object-name>
+        <condition>
+            <equals>
+                <property>controls/lighting/nav-lights</property>
+                <value>true</value>
+            </equals>
+        </condition>
+        <emission>
+            <red>1</red>
+            <green>1</green>
+            <blue>1</blue>
+        </emission>
+    </animation>
+    <animation>
+        <type>material</type>
+        <object-name>navlightbulbR</object-name>
+        <object-name>navlightglassR</object-name>
+        <condition>
+            <equals>
+                <property>controls/lighting/nav-lights</property>
+                <value>true</value>
+            </equals>
+        </condition>
+        <emission>
+            <red>1</red>
+            <green>1</green>
+            <blue>1</blue>
+        </emission>
+    </animation>
+    <animation>
+        <type>material</type>
+        <object-name>beacon</object-name>
+        <condition>
+            <equals>
+                <property>controls/lighting/beacon</property>
+                <value>true</value>
+            </equals>
+        </condition>
+        <emission>
+            <red>.5</red>
+            <green>0</green>
+            <blue>0</blue>
+        </emission>
+    </animation>
+    <animation>
+        <type>material</type>
+        <object-name>beaconinner</object-name>
+        <condition>
+            <equals>
+                <property>controls/lighting/beacon</property>
+                <value>true</value>
+            </equals>
+        </condition>
+        <emission>
+            <red>1</red>
+            <green>1</green>
+            <blue>1</blue>
+        </emission>
+    </animation>
+    <animation>
+        <type>spin</type>
+        <object-name>beaconinner</object-name>
+        <property>controls/lighting/beacon</property>
+        <factor>40</factor>
+        <axis>
+            <x1-m>4.03641</x1-m>
+            <y1-m>0</y1-m>
+            <z1-m>.7434931</z1-m>
+
+            <x2-m>4.03641</x2-m>
+            <y2-m>0</y2-m>
+            <z2-m>0</z2-m>
+        </axis>
+    </animation>
+
+
+    <!-- remove before takeoff flag -->
+    <model>
+        <name>rbf-pitot</name>
+        <path>rbf.xml</path>
+        <offsets>
+            <x-m>1.9752</x-m>
+            <y-m>-2.2225</y-m>
+            <z-m>-.408219</z-m>
+        </offsets>
+    </model>
+    <animation>
+        <type>pick</type>
+        <object-name>rbf-pitot</object-name>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>property-toggle</command>
+                <property>bonanza/rbf[0]/inplace</property>
+            </binding>
+        </action>
+    </animation>
+    <animation>
+        <type>select</type>
+        <object-name>rbf-pitot</object-name>
+        <condition>
+            <equals>
+                <property>bonanza/rbf[0]/inplace</property>
+                <value>true</value>
+            </equals>
+        </condition>
+    </animation>
+
+    <animation>
+        <type>pick</type>
+        <object-name>intakeplug</object-name>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>property-toggle</command>
+                <property>bonanza/rbf[1]/inplace</property>
+            </binding>
+        </action>
+    </animation>
+    <animation>
+        <type>select</type>
+        <object-name>intakeplug</object-name>
+        <condition>
+            <equals>
+                <property>bonanza/rbf[1]/inplace</property>
+                <value>true</value>
+            </equals>
+        </condition>
+    </animation>
+</PropertyList>

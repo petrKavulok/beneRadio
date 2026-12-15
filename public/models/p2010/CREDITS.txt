@@ -1,0 +1,5 @@
+Tecnam P2010 3D model and texture
+Author: Emmanuel BARANGER (helijah)
+Source: FlightGear FGAddon, Aircraft/Tecnam-P2010
+        https://sourceforge.net/p/flightgear/fgaddon/HEAD/tree/trunk/Aircraft/Tecnam-P2010/
+Licence: GNU GPL v2 or later (see COPYING). Geometry and XML unmodified; texture re-encoded as JPEG.

@@ -39,6 +39,8 @@ export class Sound {
     hornOsc.connect(this.horn).connect(master); hornOsc.start();
   }
 
+  /** max rpm of the current engine (loudness scale) */
+  maxRpm = 5500;
   update(rpm: number, ias: number, stall: boolean, groundSpeed: number, onGround: boolean, cockpit: boolean) {
     const c = this.ctx; if (!c) return;
     const t = c.currentTime, k = 0.08;
@@ -47,7 +49,7 @@ export class Sound {
     this.eng.frequency.setTargetAtTime(Math.max(fire, 1), t, k);
     this.eng2.frequency.setTargetAtTime(Math.max(rpm / 2.43 / 60 * 2, 1), t, k);
     this.engFilter.frequency.setTargetAtTime(300 + rpm * 0.25, t, k);
-    this.engGain.gain.setTargetAtTime(m * (rpm > 200 ? 0.1 + 0.18 * Math.min(rpm / 5500, 1) : 0) * (cockpit ? 1 : 0.7), t, k);
+    this.engGain.gain.setTargetAtTime(m * (rpm > 200 ? 0.1 + 0.18 * Math.min(rpm / this.maxRpm, 1) : 0) * (cockpit ? 1 : 0.7), t, k);
     this.windFilter.frequency.setTargetAtTime(400 + ias * 18, t, k);
     this.windGain.gain.setTargetAtTime(m * Math.min(ias / 120, 1) * 0.25, t, k);
     this.rumbleGain.gain.setTargetAtTime(m * (onGround ? Math.min(groundSpeed / 25, 1) * 0.5 : 0), t, k);

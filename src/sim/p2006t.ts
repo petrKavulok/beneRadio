@@ -10,7 +10,7 @@ const kg = 70000, cg = 7500;
 const eng = (x: number) => ({ pos: [x, 0.276, -1.767 + SHIFT] as const, power: 73500, propEff: 0.78, staticThrust: 1650, idleRpm: 1500, maxRpm: 5500, torqueYaw: 0.01 });
 
 export const P2006T: AircraftParams = {
-  name: 'Tecnam P2006T',
+  name: 'Tecnam P2006T', radioType: 'P2006T',
   mass: 1150, S: 14.76, b: 11.4, c: 1.3,
   inertia: [2400, 4300, 2600],
   engines: [eng(-1.602), eng(1.602)],

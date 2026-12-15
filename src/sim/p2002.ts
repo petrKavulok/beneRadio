@@ -4,7 +4,7 @@ import type { AircraftParams } from './fdm';
 
 const kgear = 42000, cgear = 4200;
 export const P2002: AircraftParams = {
-  name: 'Tecnam P2002',
+  name: 'Tecnam P2002', radioType: 'P2002',
   mass: 560,                 // kg (2 pilots, ~half fuel; MTOW 600)
   S: 11.5, b: 8.6, c: 1.34,  // wing area m², span m, chord m
   inertia: [950, 1350, 700], // body x(pitch), y(yaw), z(roll) kg·m²

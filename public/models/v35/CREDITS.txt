@@ -1,0 +1,4 @@
+Beechcraft Bonanza V35 3D model
+Authors: flyingfisch, with bitwisetech, i4dnf and helijah (see CREDITS.md)
+Source: https://github.com/FGMEMBERS/beech-v35 (Models/beech35.ac, beech-v35.xml)
+Licence: GNU GPL v2 (see LICENSE.md). Files unmodified; BeneSim liveries are painted at runtime.

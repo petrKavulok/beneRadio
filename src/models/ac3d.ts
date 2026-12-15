@@ -87,16 +87,18 @@ export function buildAC(ac: ReturnType<typeof parseAC>, opts: BuildOpts) {
     }
     return m;
   };
-  const walk = (o: AcObj, parent: THREE.Matrix4) => {
+  // groups: names of the enclosing AC group objects (FlightGear animations may target a group by name)
+  const walk = (o: AcObj, parent: THREE.Matrix4, groups: string[]) => {
     // AC: v' = rot * v + loc, applied parent-first
     const local = new THREE.Matrix4();
     if (o.rot) { const r = o.rot; local.set(r[0], r[1], r[2], 0, r[3], r[4], r[5], 0, r[6], r[7], r[8], 0, 0, 0, 0, 1); }
     local.setPosition(o.loc[0], o.loc[1], o.loc[2]);
     const world = parent.clone().multiply(local);
-    if (o.type === 'poly' && o.surfs.length && !(opts.skip?.(o.name))) out.add(buildPoly(o, world, opts.offset, material));
-    for (const k of o.kids) walk(k, world);
+    if (o.type === 'poly' && o.surfs.length && !(opts.skip?.(o.name))) { const m = buildPoly(o, world, opts.offset, material); m.userData.groups = groups; out.add(m); }
+    const kidGroups = o.type !== 'poly' && o.name ? [...groups, o.name] : o.type === 'poly' && o.kids.length && o.name ? [...groups, o.name] : groups;
+    for (const k of o.kids) walk(k, world, kidGroups);
   };
-  walk(ac.root, new THREE.Matrix4());
+  walk(ac.root, new THREE.Matrix4(), []);
   return out;
 }
 
@@ -149,7 +151,10 @@ function buildPoly(o: AcObj, m: THREE.Matrix4, off: THREE.Vector3, material: (mi
   for (const g of groups.values()) {
     geo.addGroup(pos.length / 3, g.pos.length / 3, mats.length);
     mats.push(material(g.mi, o.texture, g.two));
-    pos.push(...g.pos); nor.push(...g.nor); uv.push(...g.uv);
+    // (no spread: very large objects overflow the call stack)
+    for (const v of g.pos) pos.push(v);
+    for (const v of g.nor) nor.push(v);
+    for (const v of g.uv) uv.push(v);
   }
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));

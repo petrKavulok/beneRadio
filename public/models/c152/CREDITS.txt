@@ -1,0 +1,5 @@
+Cessna 152 II 3D model and textures
+Authors: Adrián Fernández (awall086), Gilberto Agostinho (gsagostinho) and contributors (see README.md)
+Source: FlightGear FGAddon, Aircraft/c152
+        https://sourceforge.net/p/flightgear/fgaddon/HEAD/tree/trunk/Aircraft/c152/
+Licence: GNU GPL v2 (see LICENSE). Geometry and XML unmodified; c152.png / c152-1.png re-encoded as JPEG.

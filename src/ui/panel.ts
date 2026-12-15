@@ -1,3 +1,4 @@
+import { ROTAX_TACH, type Tach } from '../sim/fdm';
 // Analogue six-pack + engine/flap/trim gauges drawn on a 2D canvas.
 export interface PanelData {
   iasKt: number; altFt: number; vsFpm: number; hdgMag: number; pitch: number; bank: number;
@@ -6,6 +7,7 @@ export interface PanelData {
   stick: { x: number; y: number; rudder: number };
   speeds: { vs0: number; vs1: number; whiteTop: number; vno: number; vne: number; vmc?: number; vyse?: number };
   rpms: number[];
+  tach?: Tach;
   engOk: boolean[];
   gear: number | null; // null = fixed gear; else 0 (up) … 1 (down & locked)
   navBrg: number | null; // magnetic bearing to the direct-to destination
@@ -40,7 +42,7 @@ export class Panel {
     this.tc(x0 + gap * 3, cy, r, d.turnRate, d.slip);
     this.hdg(x0 + gap * 4, cy, r, d.hdgMag, d.navBrg);
     this.vsi(x0 + gap * 5, cy, r, d.vsFpm);
-    this.rpm(x0 - gap * 1.05, cy, r * 0.8, d.rpms);
+    this.rpm(x0 - gap * 1.05, cy, r * 0.8, d.rpms, d.tach);
     this.stick(x0 - gap * 1.95, cy, r * 0.62, d.stick);
     this.side(x0 + gap * 5.75, cy, r, d);
   }
@@ -189,14 +191,16 @@ export class Panel {
     this.needle(x, y, ang(fpm), r * 0.85);
   }
 
-  private rpm(x: number, y: number, r: number, rpms: number[]) {
+  private rpm(x: number, y: number, r: number, rpms: number[], T: Tach = ROTAX_TACH) {
     const g = this.g;
     this.bezel(x, y, r);
-    const ang = (v: number) => Math.PI * 0.75 + (Math.min(v, 7000) / 7000) * Math.PI * 1.5;
+    const ang = (v: number) => Math.PI * 0.75 + (Math.min(v, T.max) / T.max) * Math.PI * 1.5;
     const arc = (a: number, b: number, col: string) => { g.strokeStyle = col; g.lineWidth = r * 0.1; g.beginPath(); g.arc(x, y, r * 0.86, ang(a), ang(b)); g.stroke(); };
-    arc(1400, 5500, '#2fbf4a'); arc(5500, 5800, '#f2c500'); arc(5800, 5900, '#e22');
-    for (let v = 0; v <= 7; v++) this.text(String(v), x + Math.cos(ang(v * 1000)) * r * 0.6, y + Math.sin(ang(v * 1000)) * r * 0.6, r * 0.2);
-    this.text('RPM ×1000', x, y + r * 0.45, r * 0.12, '#aaa');
+    arc(T.green[0], T.green[1], '#2fbf4a');
+    if (T.yellow) arc(T.yellow[0], T.yellow[1], '#f2c500');
+    arc(T.red, T.red + T.max * 0.014, '#e22');
+    for (let v = 0; v <= T.max; v += T.step) this.text(String(v / T.div), x + Math.cos(ang(v)) * r * 0.6, y + Math.sin(ang(v)) * r * 0.6, r * (T.max / T.step > 7 ? 0.17 : 0.2));
+    this.text(T.label, x, y + r * 0.45, r * 0.12, '#aaa');
     if (rpms.length > 1) {
       this.needle(x, y, ang(rpms[0]), r * 0.85, 3, '#fff'); this.needle(x, y, ang(rpms[1]), r * 0.7, 3, '#ffb000');
       this.text('L', x - r * 0.25, y + r * 0.72, r * 0.16, '#fff'); this.text('R', x + r * 0.25, y + r * 0.72, r * 0.16, '#ffb000');

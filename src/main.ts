@@ -14,10 +14,9 @@ import { buildEnvironment, TIME_OPTIONS, TimeOfDay } from './world/env';
 import { buildAirfield } from './airport/objects';
 import { Aircraft, Env } from './sim/fdm';
 import { P2002 } from './sim/p2002';
-import { P2006T } from './sim/p2006t';
 import type { AircraftParams } from './sim/fdm';
-import { makeVisual, AircraftVisual, VisualId, VISUAL_OPTIONS, LIVERIES, SCHOOL, livreg } from './models/visuals';
-import { P2006T_LIVERIES } from './models/p2006t-visual';
+import { makeVisual, AircraftVisual, VisualId, livreg } from './models/visuals';
+import { TYPES, typeOf } from './aircraft-types';
 import { Input } from './sim/input';
 import { CameraRig } from './camera';
 import { Panel } from './ui/panel';
@@ -118,12 +117,16 @@ async function main() {
   const PARKED: [number, number, number, string][] = [[-246, 342, 10, 'Classic-Blue'], [-110, 348, -5, 'orange'], [-70, 340, 175, 'Blue-Yellow']];
   // the simple P2002 is hidden from the menu (it stays only as the fallback if the detailed model fails to load)
   let visualId = (localStorage.getItem('lkbe.visual') as VisualId) || 'detailed';
-  if (visualId === 'simple') visualId = 'detailed';
-  const isTwin = () => visualId === 'p2006t';
-  const paramsFor = (): AircraftParams => (isTwin() ? P2006T : P2002);
-  const liveriesFor = () => (isTwin() ? P2006T_LIVERIES : LIVERIES);
-  const liveryKey = () => (isTwin() ? 'lkbe.livery.p2006t' : 'lkbe.livery');
-  let livery = localStorage.getItem(liveryKey()) || liveriesFor()[0];
+  if (!TYPES.some((t) => t.id === visualId)) visualId = 'detailed';
+  const T = () => typeOf(visualId);
+  const isMil = () => T().regKind === 'military';
+  const paramsFor = (): AircraftParams => T().params;
+  const liveriesFor = () => T().liveries;
+  const liveryKey = () => T().liveryKey;
+  const savedLivery = () => { const l = localStorage.getItem(liveryKey()); return l && liveriesFor().includes(l) ? l : liveriesFor()[0]; };
+  /** registration / serial for the livery painter */
+  const regFor = () => (isMil() ? livreg.military : livreg.reg);
+  let livery = savedLivery();
   livreg.reg = localStorage.getItem('lkbe.reg') || 'OK-SIM';
   livreg.military = localStorage.getItem('lkbe.serial') || '0731';
   let visual: AircraftVisual;
@@ -141,7 +144,7 @@ async function main() {
     visual = await makeVisual(visualId, livery);
     acLights = addAircraftLights(visual.root);
     scene.add(visual.root);
-    parked = await Promise.all(PARKED.map(([, , , l]) => makeVisual(isTwin() ? 'detailed' : visualId, l)));
+    parked = await Promise.all(PARKED.map(([, , , l]) => makeVisual('detailed', l))); // the school's P2002s on the apron
     parked.forEach((p, i) => {
       const [x, z, h] = PARKED[i];
       p.root.position.set(x, geo.heightAt(x, z) + P2002.restHeight, z);
@@ -168,7 +171,7 @@ async function main() {
   place();
 
   const lesson = new Lesson(airports, startAp);
-  const callsign = () => (isTwin() && livery === 'CZ-Military' ? `CZECH AIR FORCE ${livreg.military}` : livreg.reg);
+  const callsign = () => (isMil() && livery === 'CZ-Military' ? `CZECH AIR FORCE ${livreg.military}` : livreg.reg);
   lesson.callsign = callsign();
   lesson.aircraft = ac.A;
   // Inside joke: the Tisem granny (and the police waiting on the apron)
@@ -210,11 +213,13 @@ async function main() {
     el.innerHTML = lines.map((l) => `<div style="opacity:${l.alpha.toFixed(2)}"${l.tag ? ' class="warn"' : ''}>${l.text.replace(/^(\S+:)/, '<b>$1</b>')}</div>`).join('');
   };
   const rig = new CameraRig(camera, (x, z) => geo.heightAt(x, z));
+  rig.dist = T().camDist;
   const panel = new Panel($('panel') as HTMLCanvasElement);
   const map = new MovingMap($('map') as HTMLCanvasElement, () => [...stream.mapTiles(), ...terrain.mapTiles, ...groundCanvases], places, airports);
   rig.tower = startAp.tower;
   const hud = new Hud($('hud') as HTMLCanvasElement, places, geo);
   const sound = new Sound();
+  sound.maxRpm = ac.A.engines[0].maxRpm;
   syncAudioButtons();
   $('help').innerHTML = HELP_HTML;
   let paused = false, showLabels = true;
@@ -275,8 +280,8 @@ async function main() {
 
   function setupPicker() {
     const pick = $('picker');
-    pick.innerHTML = `<label>Aircraft <select id="selVisual">${VISUAL_OPTIONS.filter((o) => o.id !== 'simple').map((o) => `<option value="${o.id}">${o.label}</option>`).join('')}</select></label>
-      <label>Livery <select id="selLivery">${LIVERIES.map((l) => `<option value="${l}">${l === SCHOOL ? 'Bene' : l === 'Hot-Rod-Flames' ? '🔥 Hot Rod Flames' : l}</option>`).join('')}</select></label>
+    pick.innerHTML = `<label>Aircraft <select id="selVisual">${TYPES.map((o) => `<option value="${o.id}">${o.label}</option>`).join('')}</select></label>
+      <label>Livery <select id="selLivery"></select></label>
       <label>Reg <input id="inReg" maxlength="8" size="7" spellcheck="false"></label>
       <label>Start <select id="selStart">${airports.map((a) => `<option value="${a.icao}">${a.icao} ${a.name}</option>`).join('')}</select></label>
       <label>Time <select id="selTime">${TIME_OPTIONS.map((o) => `<option value="${o.id}">${o.label}</option>`).join('')}</select></label>
@@ -307,26 +312,24 @@ async function main() {
     };
     const sv = $('selVisual') as HTMLSelectElement, sl = $('selLivery') as HTMLSelectElement;
     const ir = $('inReg') as HTMLInputElement;
-    const label = (l: string) => (l === SCHOOL ? 'Bene' : l === 'Hot-Rod-Flames' ? '🔥 Hot Rod Flames' : l === 'CZ-Military' ? '🎖 Czech Air Force (grey)' : l.replace(/_/g, ' '));
-    const fillLiveries = () => { sl.innerHTML = liveriesFor().map((l) => `<option value="${l}">${label(l)}</option>`).join(''); sl.value = livery; };
-    const fillReg = () => { ir.value = isTwin() ? livreg.military : livreg.reg; ir.maxLength = isTwin() ? 4 : 8; };
+    const fillLiveries = () => { sl.innerHTML = liveriesFor().map((l) => `<option value="${l}">${T().liveryLabel(l)}</option>`).join(''); sl.value = livery; };
+    const fillReg = () => { ir.value = regFor(); ir.maxLength = isMil() ? 4 : 8; };
     fillLiveries(); fillReg();
     sv.value = visualId;
     ir.onchange = async () => {
-      if (isTwin()) { livreg.military = ir.value.replace(/\D/g, '').slice(0, 4).padStart(4, '0') || '0731'; localStorage.setItem('lkbe.serial', livreg.military); }
+      if (isMil()) { livreg.military = ir.value.replace(/\D/g, '').slice(0, 4).padStart(4, '0') || '0731'; localStorage.setItem('lkbe.serial', livreg.military); }
       else { livreg.reg = ir.value.trim().toUpperCase() || 'OK-SIM'; localStorage.setItem('lkbe.reg', livreg.reg); }
       fillReg(); ir.blur(); lesson.callsign = callsign();
-      if (isTwin()) visual.setLivery(livery, livreg.military);
-      else if (livery === SCHOOL || livery === 'Hot-Rod-Flames') { if (visualId === 'detailed') visual.setLivery(livery); else await loadVisuals(); }
+      if (visualId === 'simple') await loadVisuals(); else visual.setLivery(livery, regFor());
     };
     sv.onchange = async () => {
-      const wasTwin = isTwin();
+      const prev = visualId;
       visualId = sv.value as VisualId; localStorage.setItem('lkbe.visual', visualId); sv.blur();
-      if (wasTwin !== isTwin()) {
-        livery = localStorage.getItem(liveryKey()) || liveriesFor()[0];
+      if (prev !== visualId) {
+        livery = savedLivery();
         fillLiveries(); fillReg();
         ac = new Aircraft(paramsFor()); lesson.aircraft = ac.A; place(); lesson.reset(); resetJoke();
-        rig.dist = isTwin() ? 17 : 13;
+        rig.dist = T().camDist; sound.maxRpm = ac.A.engines[0].maxRpm;
         input.c.gearDown = true;
       }
       lesson.callsign = callsign();
@@ -334,7 +337,7 @@ async function main() {
     };
     sl.onchange = async () => {
       livery = sl.value; localStorage.setItem(liveryKey(), livery); sl.blur(); lesson.callsign = callsign();
-      if (visualId === 'detailed' || isTwin()) visual.setLivery(livery, livreg.military); else await loadVisuals();
+      if (visualId === 'simple') await loadVisuals(); else visual.setLivery(livery, regFor());
     };
   }
 
@@ -437,7 +440,7 @@ async function main() {
         trim: input.c.trim, parking: input.c.parking, brakes: input.c.brakeL + input.c.brakeR > 0, running: ac.running,
         stall: ac.stall && !ac.onGround, qnh: lesson.qnh,
         stick: { x: input.c.aileron, y: input.c.elevator, rudder: input.c.rudder },
-        speeds: ac.A.speeds, rpms: ac.eng.map((e) => e.rpm), engOk: ac.eng.map((e) => e.running), gear: ac.A.retractable ? ac.gearPos : null, navBrg: nav ? nav.brgMag : null,
+        speeds: ac.A.speeds, tach: ac.A.tach, rpms: ac.eng.map((e) => e.rpm), engOk: ac.eng.map((e) => e.running), gear: ac.A.retractable ? ac.gearPos : null, navBrg: nav ? nav.brgMag : null,
       }, rig.view === 'cockpit' ? 0.27 : 0.19);
       const frac = rig.view === 'cockpit' ? 0.27 : 0.19;
       if (frac !== panelFrac) { panelFrac = frac; document.documentElement.style.setProperty('--ph', `${frac * 100}vh`); }

@@ -134,7 +134,7 @@ export class Lesson {
     if (this.phase === 'started' || this.phase === 'preflight') {
       const r = this.graph().route([a.x, a.z], this.hp.pos);
       this.route = r.pts; this.target = this.hp.pos; this.routeNames = r.names;
-      const type = this.aircraft.engines.length > 1 ? 'P2006T' : 'P2002';
+      const type = this.aircraft.radioType ?? (this.aircraft.engines.length > 1 ? 'P2006T' : 'P2002');
       this.radio(`${cs}: ${ap.callName}, ${cs}, ${type} at the apron, ${ap.towered ? 'VFR, request taxi' : 'request taxi for circuits'}.`,
         ap.towered
           ? `${st}: ${cs}, runway ${this.rwy.id}, ${this.windStr()}, QNH ${this.qnh}, taxi to holding point${this.hp.on ? ' ' + this.hp.on : ''} via ${this.names(r.names)}.`

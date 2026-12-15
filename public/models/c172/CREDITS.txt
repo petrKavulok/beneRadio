@@ -1,0 +1,4 @@
+Cessna 172P 3D model and textures
+Authors: the c172p team and contributors
+Source: https://github.com/c172p-team/c172p (Models/c172-common.ac, c172p.xml)
+Licence: GNU GPL v2 (see LICENSE). Geometry and XML unmodified; fuselage/wing/tail textures re-encoded as JPEG.

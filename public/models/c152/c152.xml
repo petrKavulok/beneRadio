@@ -1,0 +1,2858 @@
+<?xml version="1.0"?>
+
+<PropertyList>
+
+<path>c152.ac</path>
+
+    <nasal>
+
+       <load>
+            var rplayer = cmdarg();
+
+            # Passengers
+            var pax_state_path = rplayer.getNode("sim/multiplay/generic/int[16]").getPath();
+
+            var pilot = rplayer.initNode("pax/pilot/present", 0, "BOOL");
+			var co_pilot = rplayer.initNode("pax/co-pilot/present", 0, "BOOL");
+            
+            setlistener(pax_state_path, func (node) {
+                var state = node.getValue();
+                pilot.setBoolValue(bits.test(state, 0));
+                co_pilot.setBoolValue(bits.test(state, 1));
+            }, 1, 0);
+
+            var livery_update = aircraft.livery_update.new(
+            "Aircraft/c152/Models/Liveries", 10,
+            func { print("c152 livery update") });
+        </load>
+        <unload>
+            livery_update.stop();
+        </unload> 
+
+    </nasal>
+
+    <params>
+        <doors>
+            <left>
+                <property>sim/multiplay/generic/float[1]</property>
+            </left>
+            <right>
+                <property>sim/multiplay/generic/float[0]</property>
+            </right>
+        </doors>
+		<windows>
+            <left>sim/multiplay/generic/float[2]</left>
+            <right>sim/multiplay/generic/float[3]</right>
+        </windows>
+		<glovebox>
+            <property>sim/multiplay/generic/float[4]</property>
+        </glovebox>
+	</params>
+
+
+    <!-- Register transparent objects --> 
+    <effect>
+        <inherits-from>Aircraft/c152/Models/Effects/exterior/exterior-glass-reflection</inherits-from>
+        <object-name>WindShield</object-name>
+        <object-name>RearWindows</object-name>
+        <object-name>Rwindow</object-name>
+        <object-name>Lwindow</object-name>
+        <object-name>LandingLight</object-name>
+    </effect> 
+
+<!--    <effect>
+        <inherits-from>Aircraft/c152/Models/Effects/interior/interior-glass-reflection</inherits-from>
+		<object-name>WindShield_int</object-name>
+		<object-name>RearWindows_int</object-name>
+        <object-name>Rwindow_int</object-name>
+        <object-name>Lwindow_int</object-name>
+		<object-name>ai_glass</object-name>
+		<object-name>hi_glass</object-name>		
+		<object-name>tc_glass</object-name>
+		<object-name>asi_glass</object-name>
+		<object-name>alt_glass</object-name>		
+		<object-name>vsi_glass</object-name>
+		<object-name>vor1_glass</object-name>
+		<object-name>vor2_glass</object-name>
+		<object-name>clock_glass</object-name>
+		<object-name>rpm_glass</object-name>
+		<object-name>adf_glass</object-name>
+		<object-name>amp_glass</object-name>		
+		<object-name>suc_glass</object-name>
+    </effect> -->
+
+    <effect>
+        <inherits-from>Effects/model-transparent</inherits-from>
+        <object-name>decal0</object-name>
+        <object-name>decal1</object-name>
+        <object-name>decal2</object-name>
+        <object-name>decal3</object-name>
+        <object-name>decal4</object-name>
+        <object-name>decal5</object-name>
+        <object-name>decal6</object-name>
+        <object-name>decal7</object-name>
+        <object-name>decal8</object-name>
+        <object-name>decal9</object-name>
+        <object-name>decal10</object-name>
+        <object-name>decal11</object-name>
+        <object-name>decal12</object-name>
+        <object-name>decal13</object-name>
+        <object-name>decal14</object-name>
+        <object-name>decal15</object-name>
+        <object-name>decal16</object-name>
+        <object-name>decal17</object-name>
+        <object-name>decal18</object-name>
+        <object-name>decal19</object-name>
+        <object-name>decal20</object-name>
+        <object-name>decal21</object-name>
+        <object-name>decal22</object-name>
+        <object-name>decal23</object-name>
+        <object-name>decal24</object-name>
+        <object-name>decal25</object-name>
+        <object-name>decal26</object-name>
+        <object-name>decal27</object-name>
+        <object-name>decal28</object-name>
+        <object-name>decal29</object-name>
+        <object-name>decal30</object-name>
+        <object-name>decal31</object-name>
+        <object-name>decal32</object-name>
+        <object-name>decal33</object-name>
+        <object-name>decal34</object-name>
+        <object-name>decal35</object-name>
+        <object-name>decal36</object-name>
+        <object-name>decal37</object-name>
+        <object-name>decal38</object-name>
+        <object-name>decal39</object-name>
+        <object-name>decal40</object-name>
+        <object-name>decal41</object-name>
+        <object-name>decal42</object-name>
+        <object-name>decal43</object-name>
+        <object-name>decal44</object-name>
+        <object-name>decal45</object-name>
+        <object-name>decal46</object-name>
+        <object-name>decal47</object-name>
+        <object-name>decal48</object-name>
+        <object-name>decal49</object-name>
+        <object-name>decal50</object-name>
+        <object-name>decal51</object-name>
+        <object-name>decal52</object-name>
+        <object-name>decal53</object-name>
+        <object-name>decal54</object-name>
+        <object-name>decal55</object-name>
+        <object-name>decal56</object-name>
+        <object-name>decal57</object-name>
+        <object-name>decal58</object-name>
+        <object-name>decal59</object-name>
+        <object-name>decal60</object-name>
+        <object-name>decal61</object-name>
+        <object-name>decal62</object-name>
+        <object-name>decal63</object-name>
+        <object-name>decal64</object-name>
+        <object-name>decal65</object-name>
+        <object-name>decal66</object-name>
+        <object-name>decal67</object-name>
+        <object-name>decal68</object-name>
+        <object-name>decal69</object-name>
+        <object-name>decal70</object-name>
+        <object-name>decal71</object-name>
+        <object-name>decal72</object-name>
+        <object-name>decal73</object-name>
+        <object-name>decal74</object-name>
+        <object-name>decal75</object-name>
+    </effect> 
+
+    <!-- exterior effects -->
+    <!-- Normal shader effect. Separate effects required for each normal map texture -->
+   <effect>
+        <inherits-from>Aircraft/c152/Models/Effects/exterior/bumpspec-wings</inherits-from>
+        <object-name>LeftAileron</object-name>
+        <object-name>RightAileron</object-name>
+        <object-name>cone</object-name>
+        <object-name>cone_slow</object-name>
+        <object-name>LFlap</object-name>
+        <object-name>RFlap</object-name>
+        <object-name>RWing</object-name>
+        <object-name>LWing</object-name>
+        <object-name>Rudder</object-name>
+        <object-name>VTail</object-name>
+        <object-name>HTail</object-name>
+        <object-name>Elevator</object-name>
+        <object-name>ElevatorTrim</object-name> 
+        <object-name>FairingN</object-name> 
+        <object-name>FairingL</object-name>
+        <object-name>FairingR</object-name>              
+        <object-name>l_fuel_cap</object-name> 
+        <object-name>r_fuel_cap</object-name> 
+        <object-name>wingfix</object-name> 
+        <object-name>Left_Strut</object-name> 
+        <object-name>Right_Strut</object-name> 
+        <object-name>panel</object-name>
+        <object-name>panelup</object-name>		
+        <object-name>panelbottom</object-name>
+        <object-name>glovebox</object-name>
+		<object-name>glovebox_handle</object-name>
+        <object-name>panelbottom3</object-name>
+        <object-name>panelbottom4</object-name>		
+        <object-name>panelbottom5</object-name>
+        <object-name>cover</object-name>
+        <object-name>cover2</object-name>
+        <object-name>screw1</object-name>
+        <object-name>screw2</object-name>
+        <object-name>screw3</object-name>
+		<object-name>screw4</object-name>
+        <object-name>cover2</object-name>
+        <object-name>screw5</object-name>
+        <object-name>screw6</object-name>
+        <object-name>screw7</object-name>
+		<object-name>screw8</object-name>
+    </effect>
+
+    <!-- Normal shader effect. Separate effects required for each normal map texture  -->
+   <effect>
+        <inherits-from>Aircraft/c152/Models/Effects/exterior/bumpspec-fuselage</inherits-from>
+        <object-name>Fuselage</object-name>
+        <object-name>Fuselage_lower</object-name>
+        <object-name>LDoor-ext</object-name>      
+        <object-name>Door-intL</object-name>      
+        <object-name>RDoor-ext</object-name>
+        <object-name>Door-intR</object-name>  
+        <object-name>L_handle</object-name>
+        <object-name>R_handle</object-name>
+        <object-name>cabin</object-name>
+        <object-name>LDoor-window</object-name>  
+        <object-name>RDoor-window</object-name> 
+        <object-name>LU_wingfix_cover</object-name>
+        <object-name>LL_wingfix_cover</object-name>
+        <object-name>RU_wingfix_cover</object-name>
+        <object-name>RL_wingfix_cover</object-name>
+        <object-name>wingfix</object-name>
+        <object-name>Lstrut_cover</object-name>
+        <object-name>Left_Strut</object-name>
+        <object-name>Rstrut_cover</object-name>
+        <object-name>Right_Strut</object-name>		
+    </effect>
+
+    <animation>
+        <type>noshadow</type>
+        <object-name>WindShield</object-name>
+		<object-name>WindShield_int</object-name>
+        <object-name>RearWindows</object-name>
+		<object-name>RearWindows_int</object-name>
+        <object-name>RearWindows</object-name>
+        <object-name>Rwindow</object-name>
+        <object-name>Rwindow_int</object-name>
+        <object-name>Lwindow</object-name>
+        <object-name>Lwindow_int</object-name>
+        <object-name>LandingLight</object-name>
+		<object-name>ai_glass</object-name>
+		<object-name>hi_glass</object-name>		
+		<object-name>tc_glass</object-name>
+		<object-name>asi_glass</object-name>
+		<object-name>alt_glass</object-name>		
+		<object-name>vsi_glass</object-name>
+		<object-name>vor1_glass</object-name>
+		<object-name>vor2_glass</object-name>
+		<object-name>clock_glass</object-name>
+		<object-name>rpm_glass</object-name>
+		<object-name>adf_glass</object-name>
+		<object-name>amp_glass</object-name>		
+		<object-name>suc_glass</object-name>
+	</animation>
+	
+    <path>lightning-f1a.ac</path>
+
+    <model>
+		<path>Aircraft/Generic/marker.xml</path>
+    </model>
+
+    <!-- Liveries --> 
+
+    <animation>
+        <type>material</type>
+        <object-name>Fuselage</object-name>
+        <object-name>Fuselage_lower</object-name>
+        <object-name>LDoor-ext</object-name>      
+        <object-name>RDoor-ext</object-name>  
+        <object-name>LDoor-window</object-name>  
+        <object-name>RDoor-window</object-name> 
+        <object-name>LDoor-ext-handle</object-name>
+        <object-name>RDoor-ext-handle</object-name>
+        <object-name>L_handle</object-name>
+        <object-name>R_handle</object-name>
+        <object-name>LU_wingfix_cover</object-name>
+        <object-name>LL_wingfix_cover</object-name>
+        <object-name>RU_wingfix_cover</object-name>
+        <object-name>RL_wingfix_cover</object-name>
+        <object-name>wingfix</object-name>
+        <object-name>Lstrut_cover</object-name>
+        <object-name>Left_Strut</object-name>
+        <object-name>Rstrut_cover</object-name>
+        <object-name>Right_Strut</object-name> 
+        <property-base>sim/model/livery/</property-base>
+        <texture-prop>texture</texture-prop>
+        <texture>c152-1.png</texture>
+    </animation>
+
+    <animation>
+        <type>material</type>
+        <object-name>LeftAileron</object-name>
+        <object-name>RightAileron</object-name>
+        <object-name>LFlap</object-name>
+        <object-name>RFlap</object-name>
+        <object-name>RWing</object-name>
+        <object-name>LWing</object-name>
+        <object-name>Rudder</object-name>
+        <object-name>VTail</object-name>
+        <object-name>HTail</object-name>
+        <object-name>Elevator</object-name>
+        <object-name>ElevatorTrim</object-name> 
+        <object-name>FairingN</object-name> 
+        <object-name>FairingL</object-name>
+        <object-name>FairingR</object-name>              
+        <object-name>l_fuel_cap</object-name> 
+        <object-name>r_fuel_cap</object-name> 
+        <object-name>panel</object-name> 
+        <object-name>panelup</object-name> 
+        <object-name>panelbottom</object-name> 
+        <object-name>panelbottom3</object-name> 
+        <object-name>panelbottom4</object-name> 
+        <object-name>panelbottom5</object-name>
+        <object-name>glovebox</object-name>
+		<object-name>glovebox_int</object-name>
+		<object-name>glovebox_handle</object-name>
+		<object-name>cover</object-name>
+        <object-name>cover2</object-name>
+        <object-name>screw1</object-name>
+        <object-name>screw2</object-name>
+        <object-name>screw3</object-name>
+		<object-name>screw4</object-name>		
+        <object-name>screw5</object-name>
+        <object-name>screw6</object-name>
+        <object-name>screw7</object-name>
+		<object-name>screw8</object-name>
+        <property-base>sim/model/livery/</property-base>
+        <texture-prop>texture2</texture-prop>
+        <texture>c152.png</texture>
+    </animation>
+
+    <animation>
+        <type>material</type>
+        <object-name>decal19</object-name>
+        <object-name>decal20</object-name>
+        <object-name>decal21</object-name>
+        <object-name>decal22</object-name>
+        <object-name>decal23</object-name>
+        <object-name>decal24</object-name>
+        <object-name>decal25</object-name>
+        <object-name>decal26</object-name>
+        <object-name>decal27</object-name>
+        <object-name>decal28</object-name>
+        <object-name>decal29</object-name>
+        <object-name>decal30</object-name>
+        <object-name>decal31</object-name>
+        <object-name>decal32</object-name>
+        <object-name>decal33</object-name>
+        <object-name>decal34</object-name>
+        <object-name>decal35</object-name>
+        <object-name>decal36</object-name>
+        <object-name>decal37</object-name>
+        <object-name>decal38</object-name>
+        <object-name>decal39</object-name>
+        <object-name>decal40</object-name>
+        <object-name>decal41</object-name>
+        <object-name>decal42</object-name>
+        <object-name>decal43</object-name>
+        <object-name>decal44</object-name>
+        <object-name>decal45</object-name>
+        <object-name>decal46</object-name>
+        <object-name>decal47</object-name>
+        <object-name>decal48</object-name>
+        <object-name>decal49</object-name>
+        <object-name>decal50</object-name>
+        <object-name>decal51</object-name>
+        <object-name>decal52</object-name>
+        <object-name>decal53</object-name>
+        <object-name>decal54</object-name>
+        <object-name>decal55</object-name>
+        <object-name>decal56</object-name>
+        <object-name>decal57</object-name>
+        <object-name>decal58</object-name>
+        <object-name>decal59</object-name>
+        <object-name>decal60</object-name>
+        <object-name>decal61</object-name>
+        <object-name>decal62</object-name>
+        <object-name>decal63</object-name>
+        <object-name>decal64</object-name>
+        <object-name>decal65</object-name>
+        <object-name>decal66</object-name>
+        <object-name>decal67</object-name>
+        <object-name>decal68</object-name>
+        <object-name>decal69</object-name>
+        <object-name>decal70</object-name>
+        <object-name>decal71</object-name>
+        <object-name>decal72</object-name>
+        <object-name>decal73</object-name>
+        <object-name>decal74</object-name>
+        <object-name>decal75</object-name>
+        <property-base>sim/model/livery/</property-base>
+        <texture-prop>decals</texture-prop>
+        <texture>c152-decals.png</texture>
+    </animation>
+
+    <animation>
+        <type>material</type>
+        <object-name>decal0</object-name>
+        <object-name>decal1</object-name>
+        <object-name>decal2</object-name>
+        <object-name>decal3</object-name>
+        <object-name>decal4</object-name>
+        <object-name>decal5</object-name>
+        <object-name>decal6</object-name>
+        <object-name>decal7</object-name>
+        <object-name>decal8</object-name>
+        <object-name>decal9</object-name>
+        <object-name>decal10</object-name>
+        <object-name>decal11</object-name>
+        <object-name>decal12</object-name>
+        <object-name>decal13</object-name>
+        <object-name>decal14</object-name>
+        <object-name>decal15</object-name>
+        <object-name>decal16</object-name>
+        <object-name>decal17</object-name>
+        <object-name>decal18</object-name>
+        <property-base>sim/model/livery/</property-base>
+        <texture-prop>decals2</texture-prop>
+        <texture>c152-decals-2.png</texture>
+    </animation>
+
+<!-- Cockpit Instruments -->
+
+    <model>
+        <name>asi</name>
+        <path>Interior/Panel/Instruments/asi/asi.xml</path>
+        <offsets>
+          <x-m>1.658</x-m>
+          <y-m>-0.425</y-m>
+          <z-m>0.205</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>tachometer</name>
+        <path>Interior/Panel/Instruments/tachometer/tachometer.xml</path>
+        <offsets>
+             <x-m>1.666</x-m>
+             <y-m>0.255</y-m>
+             <z-m>0.206</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>vac</name>
+        <path>Interior/Panel/Instruments/vac/vac.xml</path>
+        <offsets>
+            <x-m>1.656</x-m>
+            <y-m>-0.381</y-m>
+            <z-m>0.150</z-m>
+        </offsets>
+    </model>
+
+     <model>
+        <name>AI</name>
+        <path>Interior/Panel/Instruments/AI/AI.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.3379</y-m>
+            <z-m>0.20363</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>Altimeter</name>
+        <path>Interior/Panel/Instruments/alt/alt.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.1705</y-m>
+            <z-m>0.208</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>Turn</name>
+        <path>Interior/Panel/Instruments/tc/tc.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.4245</y-m>
+            <z-m>0.098</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>hi</name>
+        <path>Interior/Panel/Instruments/hi/hi.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.3375</y-m>
+            <z-m>0.096</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>avor</name>
+        <path>Interior/Panel/Instruments/vor/vor.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.077</y-m>
+            <z-m>0.187</z-m>
+        </offsets>
+    </model>
+    <animation>
+        <object-name>avor</object-name>
+        <type>scale</type>
+        <x-offset>1.0</x-offset>
+        <y-offset>1.1</y-offset>
+        <z-offset>1.1</z-offset>
+    </animation>
+
+    <model>
+        <name>avor2</name>
+        <path>Interior/Panel/Instruments/vor/vor2.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.077</y-m>
+            <z-m>0.088</z-m>
+        </offsets>
+    </model>
+    <animation>
+        <object-name>avor2</object-name>
+        <type>scale</type>
+        <x-offset>1.0</x-offset>
+        <y-offset>1.1</y-offset>
+        <z-offset>1.1</z-offset>
+    </animation>
+    <animation>
+		<type>select</type>
+        <object-name>avor2</object-name>
+		<condition>
+			<property>sim/model/c152/instrumentation/vor2_installed</property>
+		</condition>
+    </animation>
+
+    <model>
+        <name>ComNav1</name>
+        <path>Interior/Panel/Instruments/rt385a/rt385a-1.xml</path>
+        <offsets>
+            <x-m>1.664</x-m>
+            <y-m>0.0826</y-m>
+            <z-m>0.234</z-m>
+        </offsets>
+    </model> 
+
+    <model>
+        <name>ComNav2</name>
+        <path>Interior/Panel/Instruments/rt385a/rt385a-2.xml</path>
+        <offsets>
+            <x-m>1.664</x-m>
+            <y-m>0.0826</y-m>
+            <z-m>0.165</z-m>
+        </offsets>
+    </model>
+    <animation>
+		<type>select</type>
+        <object-name>ComNav2</object-name>
+		<condition>
+			<property>sim/model/c152/instrumentation/vor2_installed</property>
+		</condition>
+    </animation>
+	
+    <model>
+        <name>MagCompass</name>
+        <path>Interior/Panel/Instruments/mag-compass/mag-compass-float.xml</path>
+        <offsets>
+            <pitch-deg>10</pitch-deg>
+            <x-m>1.964</x-m>
+            <y-m>0.000</y-m>
+            <z-m>0.270</z-m>
+        </offsets>
+    </model>
+   
+    <model>
+        <name>adf</name>
+        <path>Interior/Panel/Instruments/r546e/r546e.xml</path>
+        <offsets>
+            <x-m>1.664</x-m>
+            <y-m>0.3758</y-m>
+            <z-m>0.112</z-m>
+        </offsets>
+    </model>
+    <model>
+        <name>adf</name>
+        <path>Interior/Panel/Instruments/r546e/r546e-2.xml</path>
+        <offsets>
+            <x-m>1.655</x-m>
+            <y-m>0.3465</y-m>
+            <z-m>0.20534</z-m>
+        </offsets>
+    </model>
+    <animation>
+		<type>select</type>
+        <object-name>adf</object-name>
+		<object-name>adf_glass</object-name>
+		<condition>
+			<property>sim/model/c152/instrumentation/vor2_installed</property>
+		</condition>
+    </animation>
+
+
+
+    <model>
+        <name>adf-a</name>
+        <path>Interior/Panel/Instruments/r546e/r546e.xml</path>
+        <offsets>
+            <x-m>1.664</x-m>
+            <y-m>0.0826</y-m>
+            <z-m>0.165</z-m>
+        </offsets>
+    </model>
+    <model>
+        <name>adf-a</name>
+        <path>Interior/Panel/Instruments/r546e/r546e-2.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.083</y-m>
+            <z-m>0.0981</z-m>
+        </offsets>
+    </model>
+    <animation>
+		<type>select</type>
+        <object-name>adf-a</object-name>
+		<object-name>cover</object-name>
+		<condition>
+			<not>
+				<property>sim/model/c152/instrumentation/vor2_installed</property>
+			</not>
+		</condition>
+    </animation>
+
+    <!-- transponder -->
+    <model>
+        <name>transponder</name>
+        <path>Interior/Panel/Instruments/rt359a/rt359a.xml</path>
+        <offsets>
+            <x-m>1.664</x-m>
+            <y-m>0.0826</y-m>
+            <z-m>0.105</z-m>
+        </offsets>
+    </model>
+
+	<!-- Garmin GPSmap 196 -->
+    <model>
+        <name>garmin196</name>
+        <path>Interior/Panel/Instruments/garmin196/garmin196.xml</path>
+        <offsets>
+             <x-m>1.716</x-m>
+             <y-m>0.008</y-m>
+             <z-m>0.305</z-m>
+        </offsets>
+    </model>
+    <animation>
+		<type>select</type>
+        <object-name>garmin196</object-name>
+		<condition>
+			<property>sim/model/c152/garmin196-visible</property>
+		</condition>
+    </animation>
+
+    <!-- dme -->
+    <model>
+        <name>kn62a</name>
+        <path>Interior/Panel/Instruments/kn62a/kn62a.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>0.0822</y-m>
+            <z-m>0.060</z-m>
+        </offsets>
+    </model>
+    <animation>
+		<type>select</type>
+        <object-name>kn62a</object-name>
+		<condition>
+			<property>sim/model/c152/kn62a-visible</property>
+		</condition>
+    </animation>
+
+    <animation>
+		<type>select</type>
+        <object-name>cover2</object-name>
+		<condition>
+			<not>
+				<property>sim/model/c152/kn62a-visible</property>
+			</not>
+		</condition>
+    </animation>
+
+ 
+    <model>
+        <name>VSI</name>
+        <path>Interior/Panel/Instruments/VSI/VSI.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.170</y-m>
+            <z-m>0.0981</z-m>
+        </offsets>
+    </model>
+
+	<!-- OUTSIDE AIR TEMP -->
+	<model>
+	   <path>Interior/Panel/Instruments/oat/oat.xml</path>
+	   <offsets>
+		  <x-m>1.69521</x-m>
+		  <y-m>0.411384</y-m>
+		  <z-m>0.592612</z-m>
+		  <heading-deg>-90</heading-deg>
+	   </offsets>
+	</model>
+    
+    <model>
+        <name>clock</name>
+        <path>Interior/Panel/Instruments/clock/clock.xml</path>
+        <offsets>
+            <x-m>1.6525</x-m>
+            <y-m>-0.252</y-m>
+            <z-m>0.1662</z-m>
+        </offsets>
+    </model>
+ 
+	<model>
+        <name>Hobbs</name>
+        <path>Interior/Panel/Instruments/hobbs/hobbs.xml</path>
+        <offsets>
+            <x-m>1.6618</x-m>
+            <y-m> 0.252</y-m>
+            <z-m>0.142</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>Amp</name>
+        <path>Interior/Panel/Instruments/Amp/Amp.xml</path>
+        <offsets>
+            <x-m>1.655</x-m>
+            <y-m>0.428</y-m>
+            <z-m>0.205</z-m>
+        </offsets>
+    </model>   
+
+    <model>
+        <name>highvolt</name>
+        <path>Interior/Panel/Instruments/highvolt/highvolt.xml</path>
+        <offsets>
+            <x-m>1.669</x-m>
+            <y-m>0.428</y-m>
+            <z-m>0.155</z-m>
+        </offsets>
+    </model> 
+
+    <model>
+        <name>Fuel</name>
+        <path>Interior/Panel/Instruments/fuel/fuel.xml</path>
+        <offsets>
+            <x-m>1.6553</x-m>
+            <y-m>-0.354</y-m>
+            <z-m>0.011</z-m>
+        </offsets>
+    </model> 
+
+    <model>
+        <name>Oil</name>
+        <path>Interior/Panel/Instruments/oil/oil.xml</path>
+        <offsets>
+            <x-m>1.6553</x-m>
+            <y-m>-0.185</y-m>
+            <z-m>0.011</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>mag_sw</name>
+        <path>Interior/Panel/Switches/magneto-switch/magneto-switch.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.338</y-m>
+            <z-m>-0.039</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>PanelLight</name>
+        <path>Interior/Panel/Instruments/light/light_control.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.275</y-m>
+            <z-m>-0.044</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>LeftYoke</name>
+        <path>Interior/Yoke/yoke.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m>-0.252</y-m>
+            <z-m>0.093</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>RightYoke</name>
+        <path>Interior/Yoke/yoke.xml</path>
+        <offsets>
+            <x-m>1.658</x-m>
+            <y-m> 0.252</y-m>
+            <z-m>0.093</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>FlapSwitch</name>
+        <path>Interior/Panel/Flaps/flaps.xml</path>
+        <offsets>
+            <x-m>2.07875</x-m>
+            <y-m>0.2075</y-m>
+            <z-m>-0.0146</z-m>
+        </offsets>
+    </model>
+    <animation>
+        <object-name>FlapSwitch</object-name>
+        <type>scale</type>
+        <x-offset>0.8</x-offset>
+        <y-offset>0.7</y-offset>
+        <z-offset>0.8</z-offset>
+    </animation>
+
+    <!-- Audio Panel -->
+    <model>
+        <name>audio_comm1</name>
+        <path>Interior/Panel/Instruments/audio/audio_panel_comm1.xml</path>
+        <offsets>
+            <x-m>1.67572</x-m>
+            <y-m>0.12654</y-m>
+            <z-m>0.28547</z-m>
+        </offsets>
+    </model>    
+
+    <model>
+        <name>audio_comm2</name>
+        <path>Interior/Panel/Instruments/audio/audio_panel_comm2.xml</path>
+        <offsets>
+            <x-m>1.67572</x-m>
+            <y-m>0.14480</y-m>
+            <z-m>0.28547</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>audio_adf</name>
+        <path>Interior/Panel/Instruments/audio/audio_panel_adf.xml</path>
+        <offsets>
+            <x-m>1.67572</x-m>
+            <y-m>0.16583</y-m>
+            <z-m>0.28547</z-m>
+        </offsets>
+    </model>
+   
+    <!-- Marker Beacon Panel -->
+    <model>
+        <name>marker_im</name>
+        <path>Interior/Panel/Instruments/marker/marker_im.xml</path>
+        <offsets>
+            <x-m>1.67915</x-m>
+            <y-m>-0.12744</y-m>
+            <z-m>0.28582</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>marker_mm</name>
+        <path>Interior/Panel/Instruments/marker/marker_mm.xml</path>
+        <offsets>
+            <x-m>1.67915</x-m>
+            <y-m>-0.11052</y-m>
+            <z-m>0.28582</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>marker_om</name>
+        <path>Interior/Panel/Instruments/marker/marker_om.xml</path>
+        <offsets>
+            <x-m>1.67915</x-m>
+            <y-m>-0.09422</y-m>
+            <z-m>0.28582</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>marker_knob</name>
+        <path>Interior/Panel/Instruments/marker/marker_knob.xml</path>
+        <offsets>
+            <x-m>1.67470</x-m>
+            <y-m>-0.19634</y-m>
+            <z-m>0.28526</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>test_btn</name>
+        <path>Interior/Panel/Instruments/marker/test_btn.xml</path>
+        <offsets>
+            <x-m>1.67572</x-m>
+            <y-m>-0.17322</y-m>
+            <z-m>0.28591</z-m>
+        </offsets>
+    </model>
+
+    <!-- Pedals -->
+    <model>
+        <name>PilotPedals</name>
+        <path>Interior/Pedals/pedals.xml</path>
+        <offsets>
+            <x-m>1.508</x-m>
+            <y-m>-0.24</y-m>
+            <z-m>-0.29</z-m>
+        </offsets>
+    </model>
+    <model>
+        <name>CoPilotPedals</name>
+        <path>Interior/Pedals/pedals.xml</path>
+        <offsets>
+            <x-m>1.508</x-m>
+            <y-m>0.24</y-m>
+            <z-m>-0.29</z-m>
+        </offsets>
+    </model>
+    
+<!-- Handles -->    
+
+    <model>
+        <name>Throttle</name>
+        <path>Interior/Panel/Handles/Throttle/Throttle.xml</path>
+        <offsets>
+            <x-m>0.000</x-m>
+            <y-m>0.000</y-m>
+            <z-m>0.000</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>Mixture</name>
+        <path>Interior/Panel/Handles/Mixture/Mixture.xml</path>
+        <offsets>
+            <x-m>0.000</x-m>
+            <y-m>0.000</y-m>
+            <z-m>0.000</z-m>
+        </offsets>
+    </model>
+
+<!-- Elevator Trim -->
+    
+    <model>
+        <name>TrimWheel</name>
+        <path>Interior/Panel/Handles/TrimWheel/TrimWheel.xml</path>
+        <offsets>
+            <x-m>1.634</x-m>
+            <y-m>-0.036</y-m>
+            <z-m>-0.084</z-m>
+        </offsets>
+    </model>
+
+<!-- Carburator Heat -->
+    
+    <model>
+        <name>CarbHeat</name>
+        <path>Interior/Panel/Handles/CarbHeat/CarbHeat.xml</path>
+        <offsets>
+            <x-m>1.655</x-m>
+            <y-m>-0.080</y-m>
+            <z-m>0.005</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>ParkBrake</name>
+        <path>Interior/Panel/Handles/ParkBrake/ParkBrake.xml</path>
+        <offsets>
+            <x-m>1.655</x-m>
+            <y-m>-0.450</y-m>
+            <z-m>0.005</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>Primer</name>
+        <path>Interior/Panel/Handles/Primer/Primer.xml</path>
+        <offsets>
+            <x-m>1.655</x-m>
+            <y-m>-0.448</y-m>
+            <z-m>-0.043</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>CabinHeat</name>
+        <path>Interior/Panel/Handles/CabinHeat/CabinHeat.xml</path>
+        <offsets>
+            <x-m>1.655</x-m>
+            <y-m>0.263</y-m>
+            <z-m>0.005</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>CabinHeat</name>
+        <path>Interior/Panel/Handles/CabinAir/CabinAir.xml</path>
+        <offsets>
+            <x-m>1.655</x-m>
+            <y-m>0.213</y-m>
+            <z-m>0.005</z-m>
+        </offsets>
+    </model>
+
+	<!-- Circuit Breakers -->
+
+    <model>
+        <name>fuel_ind-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/fuel_ind_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.0190</y-m>
+            <z-m>-0.0349</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>bcn_pitot-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/bcn_lt_pitot_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.0360</y-m>
+            <z-m>-0.0349</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>strobe_lt-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/strobe_lt_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.0550</y-m>
+            <z-m>-0.0349</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>landing_lt-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/landing_lt_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.0740</y-m>
+            <z-m>-0.0349</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>flap-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/flap_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.0915</y-m>
+            <z-m>-0.0349</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>instr_lt-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/instr_lt_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.1805</y-m>
+            <z-m>-0.0342</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>nav_lt-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/nav_lt_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.1965</y-m>
+            <z-m>-0.0342</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>radio1-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/radio1_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.2130</y-m>
+            <z-m>-0.0349</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>radio2-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/radio2_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.2292</y-m>
+            <z-m>-0.0349</z-m>
+        </offsets>
+    </model>
+	
+    <model>
+        <name>radio3-circuitbraker</name>
+        <path>Interior/Panel/Switches/circuit-breakers/radio3_circuitbreaker.xml</path>
+        <offsets>
+            <x-m>1.6635</x-m>
+            <y-m>0.2460</y-m>
+            <z-m>-0.0349</z-m>
+        </offsets>
+    </model>
+	
+	<!-- Fuel Valve -->
+
+    <model>
+        <name>Fuel Valve</name>
+        <path>Interior/Panel/Switches/fuel-valve/fuel-valve.xml</path>
+        <offsets>
+        <pitch-deg>-70</pitch-deg>   
+        <heading-deg>0</heading-deg>
+        <roll-deg>0</roll-deg>
+            <x-m>1.999</x-m>
+            <y-m>0.0</y-m>
+            <z-m>-0.390</z-m>
+        </offsets>
+    </model>
+
+	<!-- Cockpit Switches -->
+
+    <model>
+        <name>Batt_Switch</name>
+        <path>Interior/Panel/Switches/misc-switch/batt-switch.xml</path>
+        <offsets>
+            <x-m>1.6590</x-m>
+            <y-m>-0.3937</y-m>
+            <z-m>-0.044</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>Alt_Switch</name>
+        <path>Interior/Panel/Switches/misc-switch/alt-switch.xml</path>
+        <offsets>
+            <x-m>1.6590</x-m>
+            <y-m>-0.4023</y-m>
+            <z-m>-0.044</z-m>
+        </offsets>
+    </model>
+    
+    <animation>
+        <type>rotate</type>
+        <object-name>trim_ind</object-name>
+        <property>controls/flight/elevator-trim</property>
+        <factor>-50</factor>
+        <axis>
+            <x>0.0</x>
+            <y>1.0</y>
+            <z>0.0</z>
+        </axis>
+        <center>
+            <x-m> 1.64884</x-m>
+            <y-m>-0.07116</y-m>
+            <z-m>-0.04277</z-m>
+        </center>
+    </animation>
+
+    <model>
+        <name>Dome_lights_Switch</name>
+        <path>Interior/Panel/Switches/misc-switch/dome-switch.xml</path>
+        <offsets>
+            <x-m>1.65884</x-m>
+            <y-m>-0.22039</y-m>
+            <z-m>-0.0333</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>Landing_Switch</name>
+        <path>Interior/Panel/Switches/misc-switch/landing-switch.xml</path>
+        <offsets>
+            <x-m>1.65884</x-m>
+            <y-m>-0.12348</y-m>
+            <z-m>-0.0333</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>Taxi_lights_Switch</name>
+        <path>Interior/Panel/Switches/misc-switch/taxi-switch.xml</path>
+        <offsets>
+            <x-m>1.65884</x-m>
+            <y-m>-0.13949</y-m>
+            <z-m>-0.0333</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>Strobe_lights_Switch</name>
+        <path>Interior/Panel/Switches/misc-switch/strobe-switch.xml</path>
+        <offsets>
+            <x-m>1.65884</x-m>
+            <y-m>-0.17153</y-m>
+            <z-m>-0.0333</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>Beacon_lights_Switch</name>
+        <path>Interior/Panel/Switches/misc-switch/beacon-switch.xml</path>
+        <offsets>
+            <x-m>1.65884</x-m>
+            <y-m>-0.15551</y-m>
+            <z-m>-0.0333</z-m>
+        </offsets>
+    </model>
+
+    <model>
+        <name>Nav_lights_Switch</name>
+        <path>Interior/Panel/Switches/misc-switch/nav-switch.xml</path>
+        <offsets>
+            <x-m>1.65884</x-m>
+            <y-m>-0.18781</y-m>
+            <z-m>-0.0333</z-m>
+        </offsets>
+    </model>
+    
+    <model>
+        <name>Pitot_Heat_Switch</name>
+        <path>Interior/Panel/Switches/misc-switch/pitot-heat-switch.xml</path>
+        <offsets>
+            <x-m>1.65884</x-m>
+            <y-m>-0.20383</y-m>
+            <z-m>-0.0333</z-m>
+        </offsets>
+    </model>
+
+	<!-- Sun Visors -->
+      
+    <animation>
+        <type>rotate</type>
+        <object-name>Sun_Visor_L</object-name>
+        <property>sim/model/c152/sun_visor_l</property>
+        <factor>10.0</factor>
+        <center>
+            <x-m>1.78501</x-m>
+            <y-m>-0.44519</y-m>
+            <z-m>0.61190</z-m>
+        </center>
+        <axis>
+            <x>0.0</x>
+            <y>1.0</y>
+            <z>0.0</z>
+        </axis>
+    </animation>
+    <animation>
+        <type>slider</type>
+        <object-name>Sun_Visor_L</object-name>
+        <visible>true</visible>
+        <drag-direction>vertical</drag-direction>
+        <action>
+            <binding>
+                <command>property-adjust</command>
+                <property>sim/model/c152/sun_visor_l</property>
+                <factor>-1</factor>
+                <min>0</min>
+                <max>11</max>
+                <wrap>0</wrap>
+            </binding>
+        </action>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>Sun_Visor_R</object-name>
+        <property>sim/model/c152/sun_visor_r</property>
+        <factor>10.0</factor>
+        <center>
+            <x-m>1.78501</x-m>
+            <y-m>0.44533</y-m>
+            <z-m>0.61190</z-m>
+        </center>
+        <axis>
+            <x>0.0</x>
+            <y>1.0</y>
+            <z>0.0</z>
+        </axis>
+    </animation>
+    <animation>
+        <type>slider</type>
+        <object-name>Sun_Visor_R</object-name>
+        <visible>true</visible>
+        <drag-direction>vertical</drag-direction>
+        <action>
+            <binding>
+                <command>property-adjust</command>
+                <property>sim/model/c152/sun_visor_r</property>
+                <factor>-1</factor>
+                <min>0</min>
+                <max>11</max>
+                <wrap>0</wrap>
+            </binding>
+        </action>
+    </animation>
+
+    <!-- Green navigation light on starboard side (right) --> 
+	<model>
+		<name>GreenLight1</name>
+		<path>Aircraft/Generic/spotlight.xml</path>
+		<offsets>
+			<x-m>2.2086</x-m>
+            <y-m>4.997</y-m>
+            <z-m>0.6818</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>GreenLight1</name>
+				<power-source>/controls/lighting/nav-lights</power-source>
+				<direction>
+					<x>1.0</x>
+					<y>-0.98</y>
+					<z> 0.0</z>
+				</direction>
+				<ambient>
+					<r>0</r>
+					<g>0.6</g>
+					<b>0</b>
+				</ambient>
+				<specular>
+					<r>0.5</r>
+					<g>0.8</g>
+					<b>0.3</b>
+				</specular>
+				<attenuation>
+					<c>1.0</c>
+					<l>0.22</l>
+					<q>0.20</q>
+				</attenuation>
+				<spot-exponent>1.0</spot-exponent>
+			</params>
+		</overlay>
+	</model>
+	
+    <!-- Red navigation light on port side (left) --> 
+	<model>
+		<name>RedLight1</name>
+		<path>Aircraft/Generic/spotlight.xml</path>
+		<offsets>
+			<x-m>2.2086</x-m>
+            <y-m>-4.997</y-m>
+            <z-m>0.6818</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>RedLight1</name>
+				<power-source>/controls/lighting/nav-lights</power-source>
+				<direction>
+					<x>1.0</x>
+					<y>0.98</y>
+					<z>0.0</z>
+				</direction>
+				<ambient>
+					<r>0.6</r>
+					<g>0</g>
+					<b>0</b>
+				</ambient>
+				<specular>
+					<r>0.8</r>
+					<g>0.5</g>
+					<b>0.3</b>
+				</specular>
+				<attenuation>
+					<c>1.0</c>
+					<l>0.22</l>
+					<q>0.20</q>
+				</attenuation>
+				<spot-exponent>1.0</spot-exponent>
+			</params>
+		</overlay>
+	</model>
+
+    <!-- White navigation light on Tail -->
+	<model>
+		<name>WhiteLight1</name>
+		<path>Aircraft/Generic/spotlight.xml</path>
+		<offsets>
+            <x-m>7.327</x-m>
+            <y-m>0.0</y-m>
+            <z-m>1.165</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>WhiteLight1</name>
+				<power-source>/controls/lighting/nav-lights</power-source>
+				<direction>
+					<x>-1.0</x>
+					<y> 0.0</y>
+					<z> 0.5</z>
+				</direction>
+				<ambient>
+					<r>1.0</r>
+					<g>1.0</g>
+					<b>1.0</b>
+				</ambient>
+				<specular>
+					<r>0.6</r>
+					<g>0.6</g>
+					<b>0.5</b>
+				</specular>
+				<attenuation>
+					<c>1.0</c>
+					<l>0.22</l>
+					<q>0.20</q>
+				</attenuation>
+				<spot-exponent>1.0</spot-exponent>
+			</params>
+		</overlay>
+	</model>
+
+    <!-- Left strobe light --> 
+	<model>
+		<name>strobe-light-right</name>
+		<path>Aircraft/Generic/spotlight.xml</path>
+		<offsets>
+            <x-m>2.2486</x-m>
+            <y-m>4.997</y-m>
+            <z-m>0.6818</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>strobe-light-right</name>
+				<power-source>/controls/lighting/strobe</power-source>
+				<direction>
+					<x> 0.0</x>
+					<y>-1.0</y>
+					<z> 0.0</z>
+				</direction>
+				<ambient>
+					<r>1.0</r>
+					<g>1.0</g>
+					<b>1.0</b>
+				</ambient>
+				<specular>
+					<r>1.0</r>
+					<g>1.0</g>
+					<b>1.0</b>
+				</specular>
+			</params>
+		</overlay>
+	</model>
+
+    <!-- Right strobe light --> 
+	<model>
+		<name>strobe-light-left</name>
+		<path>Aircraft/Generic/spotlight.xml</path>
+		<offsets>
+            <x-m>2.2486</x-m>
+            <y-m>-4.997</y-m>
+            <z-m>0.6818</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>strobe-light-left</name>
+				<power-source>/controls/lighting/strobe</power-source>
+				<direction>
+					<x> 0.0</x>
+					<y> 1.0</y>
+					<z> 0.0</z>
+				</direction>
+				<ambient>
+					<r>1.0</r>
+					<g>1.0</g>
+					<b>1.0</b>
+				</ambient>
+				<specular>
+					<r>1.0</r>
+					<g>1.0</g>
+					<b>1.0</b>
+				</specular>
+			</params>
+		</overlay>
+	</model>
+
+    <animation>
+        <type>select</type>
+        <object-name>strobe-light-right</object-name>
+		<object-name>strobe-light-left</object-name>		
+        <nopreview/>
+        <condition>
+			<property>/sim/model/c152/lighting/strobe/state</property>
+        </condition>
+    </animation>
+
+	<!-- Beacon light -->
+
+	<model>
+		<name>beaconlight1</name>
+		<path>Aircraft/Generic/spotlight.xml</path>
+		<offsets>
+            <x-m>6.67</x-m>
+            <y-m>0.0</y-m>
+            <z-m>1.2318</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>beaconlight1</name>
+				<power-source>/controls/lighting/beacon</power-source>
+				<direction>
+					<x>0.5</x>
+					<y>0.5</y>
+					<z>0.0</z>
+				</direction>
+				<ambient>
+					<r>0.5</r>
+					<g>0</g>
+					<b>0</b>
+				</ambient>
+				<specular>
+					<r>1.0</r>
+					<g>0.7</g>
+					<b>0.5</b>
+				</specular>
+			</params>
+		</overlay>
+	</model>
+	<model>
+		<name>beaconlight2</name>
+		<path>Aircraft/Generic/spotlight.xml</path>
+		<offsets>
+            <x-m>6.67</x-m>
+            <y-m>0.0</y-m>
+            <z-m>1.2318</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>beaconlight2</name>
+				<power-source>/controls/lighting/beacon</power-source>
+				<direction>
+					<x>-0.5</x>
+					<y>0.5</y>
+					<z>0.0</z>
+				</direction>
+				<ambient>
+					<r>0.5</r>
+					<g>0</g>
+					<b>0</b>
+				</ambient>
+				<specular>
+					<r>1.0</r>
+					<g>0.7</g>
+					<b>0.5</b>
+				</specular>
+			</params>
+		</overlay>
+	</model>
+	<model>
+		<name>beaconlight3</name>
+		<path>Aircraft/Generic/spotlight.xml</path>
+		<offsets>
+            <x-m>6.67</x-m>
+            <y-m>0.0</y-m>
+            <z-m>1.2318</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>beaconlight3</name>
+				<power-source>/controls/lighting/beacon</power-source>
+				<direction>
+					<x>0.5</x>
+					<y>-0.5</y>
+					<z>0.0</z>
+				</direction>
+				<ambient>
+					<r>0.5</r>
+					<g>0</g>
+					<b>0</b>
+				</ambient>
+				<specular>
+					<r>1.0</r>
+					<g>0.7</g>
+					<b>0.5</b>
+				</specular>
+			</params>
+		</overlay>
+	</model>
+	<model>
+		<name>beaconlight4</name>
+		<path>Aircraft/Generic/spotlight.xml</path>
+		<offsets>
+            <x-m>6.67</x-m>
+            <y-m>0.0</y-m>
+            <z-m>1.2318</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>beaconlight4</name>
+				<power-source>/controls/lighting/beacon</power-source>
+				<direction>
+					<x>-0.5</x>
+					<y>-0.5</y>
+					<z>0.0</z>
+				</direction>
+				<ambient>
+					<r>0.5</r>
+					<g>0</g>
+					<b>0</b>
+				</ambient>
+				<specular>
+					<r>1.0</r>
+					<g>0.7</g>
+					<b>0.5</b>					
+				</specular>
+			</params>
+		</overlay>
+	</model>
+    <animation>
+        <type>select</type>
+        <object-name>beaconlight1</object-name>
+		<object-name>beaconlight2</object-name>
+		<object-name>beaconlight3</object-name>
+		<object-name>beaconlight4</object-name>		
+		<nopreview/>
+        <condition>
+			<property>sim/model/c152/lighting/beacon/state</property>
+        </condition>
+    </animation>
+
+	<model>
+		<name>IntLight</name>
+		<path>Aircraft/c152/Models/Effects/lights/spotlight.xml</path>
+		<offsets>
+			<x-m> 2.25</x-m>
+			<y-m> 0.0</y-m>
+			<z-m> 0.63</z-m>
+		</offsets>
+		<overlay>
+			<params>
+				<name>IntLight</name>
+				<power-source>/controls/lighting/int-lights</power-source>
+				<direction>
+					<x>0.55</x>
+					<y>0.0</y>
+					<z>0.6</z>
+				</direction>
+				<ambient>
+					<r>0.25</r>
+					<g>0.20</g>
+					<b>0.10</b>
+				</ambient>
+				<specular>
+					<r>0.01</r>
+					<g>0.01</g>
+					<b>0.01</b>
+				</specular>
+			</params>
+		</overlay>
+	</model>
+
+	<!-- Propeller -->
+
+	<animation>
+		<name>PropellerSlowGroup</name>
+		<object-name>propeller_slow</object-name>
+		<object-name>cone_slow</object-name>
+	</animation>
+
+	<animation>
+		<type>select</type>
+		<object-name>PropellerSlowGroup</object-name>
+		<condition>
+			<less-than>
+				<property>engines/engine[0]/rpm</property>
+				<value>540</value>
+			</less-than>
+		</condition>
+	</animation>
+ 
+	<animation>
+		<type>spin</type>
+		<object-name>PropellerSlowGroup</object-name>
+		<property>engines/engine[0]/rpm</property>
+		<factor>-1.0</factor>
+		<center>
+			<x-m>0.207</x-m>
+			<y-m>0</y-m>
+			<z-m>0.069</z-m>
+		</center>
+		<axis>
+			<x>1.0</x>
+			<y>0.0</y>
+			<z>0.0</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<name>PropellerGroup</name>
+		<object-name>propellerF</object-name>
+		<object-name>propellerR</object-name>
+		<object-name>cone</object-name>
+	</animation>
+
+	<animation>
+		<type>select</type>
+		<object-name>PropellerGroup</object-name>
+		<condition>
+			<greater-than>
+				<property>engines/engine[0]/rpm</property>
+				<value>540</value>
+			</greater-than>
+		</condition>
+	</animation>
+ 
+	<animation>
+		<type>spin</type>
+		<object-name>PropellerGroup</object-name>
+		<property>engines/engine[0]/rpm</property>
+		<factor>-1.0</factor>
+		<center>
+			<x-m>0.207</x-m>
+			<y-m>0</y-m>
+			<z-m>0.069</z-m>
+		</center>
+		<axis>
+			<x>1.0</x>
+			<y>0.0</y>
+			<z>0.0</z>
+		</axis>
+	</animation>
+ 
+	<!-- Left Main Landing Gear -->
+	<animation>
+		<name>LeftWheelGroup</name>
+		<object-name>Left_Wheel</object-name>
+		<object-name>Left_Strut</object-name>
+		<object-name>FairingL</object-name>
+	</animation>
+	 
+	<animation>
+		<type>spin</type>
+		<object-name>Left_Wheel</object-name>
+		<property>gear/gear[1]/rollspeed-ms</property>
+		<factor>47.74</factor>
+		<center>
+			<x-m>2.43030</x-m>
+			<y-m>-1.15014</y-m>
+			<z-m>-0.99935</z-m>
+		</center>
+		<axis>
+			<x>0.0</x>
+			<y>-1.0</y>
+			<z>0.0</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>rotate</type>
+		<object-name>LeftWheelGroup</object-name>
+		<property>gear/gear[1]/compression-norm</property>
+		<factor>10.0</factor>
+		<axis>
+			<x>-1</x>
+			<y>0</y>
+			<z>0</z>
+		</axis>
+		<center>
+			<x-m>2.437</x-m>
+			<y-m>-0.268</y-m>
+			<z-m>-0.523</z-m>
+		</center>
+	</animation>
+
+	<!-- Right Main Landing Gear -->
+
+	<animation>
+		<name>RightWheelGroup</name>
+		<object-name>Right_Wheel</object-name>
+		<object-name>Right_Strut</object-name>
+		<object-name>FairingR</object-name>
+	</animation>
+
+	<animation>
+		<type>spin</type>
+		<object-name>Right_Wheel</object-name>
+		<property>gear/gear[2]/rollspeed-ms</property>
+		<factor>47.74</factor>
+		<center>
+			<x-m>2.43030</x-m>
+			<y-m>1.15014</y-m>
+			<z-m>-0.99935</z-m>
+		</center>
+		<axis>
+			<x>0.0</x>
+			<y>-1.0</y>
+			<z>0.0</z>
+		</axis>
+	</animation>
+	  
+	<animation>
+		<type>rotate</type>
+		<object-name>RightWheelGroup</object-name>
+		<property>gear/gear[2]/compression-norm</property>
+		<factor>10.0</factor>
+		<axis>
+			<x>1</x>
+			<y>0</y>
+			<z>0</z>
+		</axis>
+		<center>
+			<x-m>2.437</x-m>
+			<y-m>0.268</y-m>
+			<z-m>-0.523</z-m>
+		</center>
+	</animation>
+
+	<!-- Nose Landing Gear -->
+
+	<animation>
+		<name>Nose_Gear_Group</name>
+		<object-name>Nose_Wheel</object-name>
+		<object-name>Nose_Wheel_Base</object-name>
+		<object-name>Nose_Wheel_Strut</object-name>
+		<object-name>Upper_damper</object-name>    
+		<object-name>Lower_damper</object-name>
+		<object-name>FairingN</object-name>
+	</animation>
+	 
+	<animation>
+		<type>translate</type>
+		<object-name>Nose_Wheel</object-name>
+		<object-name>FairingN</object-name>    
+		<property>gear/gear[0]/compression-norm</property>
+		<factor>0.30</factor>
+		<axis>
+			<x>0</x>
+			<y>0</y>
+			<z>1</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>spin</type>
+		<object-name>Nose_Wheel</object-name>
+		<property>gear/gear[0]/rollspeed-ms</property>
+		<factor>59.6</factor>
+		<center>
+			<x-m>0.829</x-m>
+			<y-m>0.00</y-m>
+			<z-m>-1.048</z-m>
+		</center>
+		<axis>
+			<x>0.0</x>
+			<y>-1.0</y>
+			<z>0.0</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>translate</type>
+		<object-name>Nose_Wheel_Base</object-name>
+		<property>gear/gear[0]/compression-norm</property>
+		<factor>0.30</factor>
+		<axis>
+			<x>0</x>
+			<y>0</y>
+			<z>1</z>
+		</axis>
+	</animation>
+	 
+	<animation>
+		<type>rotate</type>
+		<object-name>Nose_Gear_Group</object-name>
+<!--		<property>surface-positions/rudder-pos-norm</property> -->
+		<property>gear/gear/steering-norm</property>
+		<offset-deg>6.5</offset-deg>
+		<axis>
+			<x>0</x>
+			<y>1</y>
+			<z>0</z>
+		</axis>
+		<center>
+			<x-m>0.835</x-m>
+			<y-m>0.0</y-m>
+			<z-m>-0.641</z-m>
+		</center>
+	</animation>
+
+	<animation>
+		<type>rotate</type>
+		<object-name>Nose_Gear_Group</object-name>
+		<condition>
+			<property>gear/gear[0]/wow</property>
+		</condition>
+<!--		<property>surface-positions/rudder-pos-norm</property> -->
+		<property>gear/gear/steering-norm</property>
+		<factor>30.0</factor>
+		<axis>
+			<x1-m>0.914</x1-m>
+			<y1-m>0</y1-m>
+			<z1-m>-0.458</z1-m>
+			<x2-m>0.886</x2-m>
+			<y2-m>0</y2-m>
+			<z2-m>-0.776</z2-m>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>translate</type>
+		<object-name>Lower_damper</object-name>
+		<property>gear/gear[0]/compression-norm</property>
+		<factor>0.30</factor>
+		<axis>
+			<x>0</x>
+			<y>0</y>
+			<z>1</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>rotate</type>
+		<object-name>Lower_damper</object-name>
+		<property>gear/gear[0]/compression-norm</property>
+		<factor>96</factor>
+		<axis>
+			<x>0</x>
+			<y>1</y>
+			<z>0</z>
+		</axis>
+		<center>
+			<x-m>0.916</x-m>
+			<y-m>0.0</y-m>
+			<z-m>-0.820</z-m>
+		</center>
+	</animation>
+
+	<animation>
+		<type>rotate</type>
+		<object-name>Upper_damper</object-name>
+		<property>gear/gear[0]/compression-norm</property>
+		<factor>-96</factor>
+		<axis>
+			<x>0</x>
+			<y>1</y>
+			<z>0</z>
+		</axis>
+		<center>
+			<x-m>0.951</x-m> 
+			<y-m>0.0</y-m>
+			<z-m>-0.619</z-m>
+		</center>
+	</animation>
+ 
+	<!-- Wheel fairings -->
+	 
+	<animation>
+		<type>select</type>
+		<object-name>FairingL</object-name>
+		<object-name>FairingR</object-name>
+		<condition>
+			<property>sim/model/c152/mw_fairing</property>
+		</condition>
+	</animation>
+ 
+	<animation>
+		<type>select</type>
+		<object-name>FairingN</object-name>
+		<condition>
+			<and>
+				<property>sim/model/c152/nw_fairing</property>
+				<not>
+					<property>/fdm/jsbsim/external_reactions/towbar/attached</property>
+				</not>
+			</and>
+		</condition>
+	</animation>
+
+	<!-- Control surfaces -->
+
+	<!-- Flaps -->
+ 
+	<animation>
+		<type>translate</type>
+		<object-name>LFlap</object-name>
+		<property>surface-positions/flap-pos-norm</property>
+		<factor>0.10</factor>
+		<axis>
+			<x>1.0</x>
+			<y>0.0</y>
+			<z>0.0</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>rotate</type>
+		<object-name>LFlap</object-name>
+		<property>surface-positions/flap-pos-norm</property>
+		<factor>30</factor>
+		<axis>
+			<x1-m>2.87</x1-m>
+			<y1-m>0.516</y1-m>
+			<z1-m>0.579</z1-m>
+			<x2-m>2.87</x2-m>
+			<y2-m>2.058</y2-m>
+			<z2-m>0.537</z2-m>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>translate</type>
+		<object-name>RFlap</object-name>
+			<property>surface-positions/flap-pos-norm</property>
+		<factor>0.10</factor>
+		<axis>
+			<x>1.0</x>
+			<y>0.0</y>
+			<z>0.0</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>rotate</type>
+		<object-name>RFlap</object-name>
+			<property>surface-positions/flap-pos-norm</property>
+		<factor>30</factor>
+		<axis>
+			<x1-m>2.87</x1-m>
+			<y1-m>-2.058</y1-m>
+			<z1-m>0.537</z1-m>
+			<x2-m>2.87</x2-m>
+			<y2-m>-0.516</y2-m>
+			<z2-m>0.579</z2-m>
+		</axis>
+	</animation>
+ 
+	<!-- Left Aileron -->
+	<animation>
+		<type>rotate</type>
+		<object-name>LeftAileron</object-name>
+		<property>surface-positions/left-aileron-pos-norm</property>
+		<interpolation>
+			<entry>
+				<ind>-1.0</ind>
+				<dep>14</dep>
+			</entry>
+			<entry>
+				<ind>0.0</ind>
+				<dep>0</dep>
+			</entry>
+			<entry>
+				<ind>1.0</ind>
+				<dep>-20</dep>
+			</entry>
+		</interpolation>
+		<axis>
+			<x1-m>2.987</x1-m>
+			<y1-m>-2.058</y1-m>
+			<z1-m>0.611</z1-m>
+			<x2-m>2.613</x2-m>
+			<y2-m>-4.771</y2-m>
+			<z2-m>0.731</z2-m>
+		</axis>
+	</animation>
+
+	<!-- Right Aileron -->
+	<animation>
+		<type>rotate</type>
+		<object-name>RightAileron</object-name>
+		<property>surface-positions/right-aileron-pos-norm</property>
+		<interpolation>
+			<entry>
+				<ind>-1.0</ind>
+				<dep>20</dep>
+			</entry>
+			<entry>
+				<ind>0.0</ind>
+				<dep>0</dep>
+			</entry>
+			<entry>
+				<ind>1.0</ind>
+				<dep>-14</dep>
+			</entry>
+		</interpolation>
+		<axis>
+			<x1-m>2.989</x1-m>
+			<y1-m>2.058</y1-m>
+			<z1-m>0.611</z1-m>
+			<x2-m>2.613</x2-m>
+			<y2-m>4.771</y2-m>
+			<z2-m>0.727</z2-m>
+		</axis>
+	</animation>
+	 
+	<!-- Elevator -->
+	<animation>
+		<type>rotate</type>
+		<object-name>Elevator</object-name>
+		<object-name>ElevatorTrim</object-name>
+		<property>surface-positions/elevator-pos-norm</property>
+		<interpolation>
+			<entry>
+				<ind>-1.0</ind>
+				<dep>15</dep>
+			</entry>
+			<entry>
+				<ind>0</ind>
+				<dep>0</dep>
+			</entry>
+			<entry>
+				<ind>1.0</ind>
+				<dep>-25</dep>
+			</entry>
+		</interpolation>
+		<axis>
+			<x1-m>6.242</x1-m>
+			<y1-m>1.414</y1-m>
+			<z1-m>-0.083</z1-m>
+			<x2-m>6.242</x2-m>
+			<y2-m>-1.412</y2-m>
+			<z2-m>-0.083</z2-m>
+		</axis>
+	</animation>
+
+	<!-- Elevator Trim --> 
+	<animation>
+		<type>rotate</type>
+		<object-name>ElevatorTrim</object-name>
+		<property>controls/flight/elevator-trim</property>
+		<factor>25</factor>
+		<axis>
+			<x1-m>6.606</x1-m>
+			<y1-m>0.210</y1-m>
+			<z1-m>-0.084</z1-m>
+			<x2-m>6.479</x2-m>
+			<y2-m>1.450</y2-m>
+			<z2-m>-0.084</z2-m>
+		</axis>
+	</animation>
+ 
+	<!-- Rudder --> 
+	<animation>
+		<type>rotate</type>
+		<object-name>Rudder</object-name>
+		<object-name>WhiteLight1</object-name>
+		<property>surface-positions/rudder-pos-norm</property>
+		<interpolation>
+			<entry>
+				<ind>-1.0</ind>
+				<dep>-25</dep>
+			</entry>
+			<entry>
+				<ind>0</ind>
+				<dep>0</dep>
+			</entry>
+			<entry>
+				<ind>1.0</ind>
+				<dep>25</dep>
+			</entry>
+		</interpolation>
+		<axis>
+			<x1-m>6.313</x1-m>
+			<y1-m>0.0</y1-m>
+			<z1-m>-0.036</z1-m>
+			<x2-m>6.815</x2-m>
+			<y2-m>0.0</y2-m>
+			<z2-m>0.835</z2-m>
+		</axis>
+	</animation>
+
+<!-- Left Door -->
+
+    <animation>
+        <type>pick</type>
+        <object-name>LDoor-ext-handle-m</object-name>
+        <visible>true</visible>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>nasal</command>
+                <script>c152.leftDoor.toggle();</script>
+            </binding>
+        </action>
+        <hovered>
+            <binding>
+                <command>set-tooltip</command>
+                <tooltip-id>door-handle-l</tooltip-id>
+                <label>Open/Close Left Door</label>
+            </binding>
+        </hovered>
+    </animation>
+
+    <animation>
+        <type>pick</type>
+        <object-name>LDoor-int-handle</object-name>
+        <condition>
+            <equals>
+                <property>/sim/model/door-positions/leftDoor/opened</property>
+                <value>0.0</value>
+            </equals>
+        </condition>
+        <visible>true</visible>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>nasal</command>
+                <script>c152.leftDoor.toggle();</script>
+            </binding>
+        </action>
+        <hovered>
+            <binding>
+                <command>set-tooltip</command>
+                <tooltip-id>door-handle-int-l</tooltip-id>
+                <label>Open Left Door</label>
+            </binding>
+        </hovered>
+    </animation> 
+
+    <animation>
+        <type>pick</type>
+        <object-name>LDoor-int-handle2</object-name>
+        <condition>
+            <equals>
+                <property>/sim/model/door-positions/leftDoor/opened</property>
+                <value>1.0</value>
+            </equals>
+        </condition>
+        <visible>true</visible>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>nasal</command>
+                <script>c152.leftDoor.toggle();</script>
+            </binding>
+        </action>
+        <hovered>
+            <binding>
+                <command>set-tooltip</command>
+                <tooltip-id>door-close-L</tooltip-id>
+                <label>Close Left Door</label>
+            </binding>
+        </hovered>
+    </animation>
+
+   <animation>
+        <type>rotate</type>
+        <object-name>LDoor-int-handle</object-name>                
+        <property alias="../../params/doors/left/property"/>
+        <interpolation>
+            <entry>
+                <ind>0.0</ind>
+                <dep>0.0</dep>
+            </entry>
+            <entry>
+                <ind>0.15</ind>
+                <dep>30.0</dep>
+            </entry>
+            <entry>
+                <ind>0.5</ind>
+                <dep>0.0</dep>
+            </entry>
+        </interpolation>
+        <axis>
+            <x1-m>2.14933</x1-m>
+            <y1-m>-0.48114</y1-m>
+            <z1-m>0.026635</z1-m>
+            <x2-m>2.14933</x2-m>
+            <y2-m>-0.480073</y2-m>
+            <z2-m>-0.012432</z2-m>
+        </axis>
+    </animation>
+
+   <animation>
+        <type>rotate</type>
+        <object-name>LDoor-ext-handle-m</object-name>                
+        <property alias="../../params/doors/left/property"/>
+        <interpolation>
+            <entry>
+                <ind>0.0</ind>
+                <dep>0.0</dep>
+            </entry>
+            <entry>
+                <ind>0.25</ind>
+                <dep>-30.0</dep>
+            </entry>
+            <entry>
+                <ind>0.5</ind>
+                <dep>0.0</dep>
+            </entry>
+        </interpolation>
+        <axis>
+            <x1-m>2.65283</x1-m>
+            <y1-m>-0.512356</y1-m>
+            <z1-m>0.074615</z1-m>
+            <x2-m>2.65283</x2-m>
+            <y2-m>-0.512356</y2-m>
+            <z2-m>0.033221</z2-m>
+        </axis>
+    </animation>
+
+    <!-- Door animation -->
+    <animation>
+        <type>rotate</type>
+        <object-name>LDoor-ext</object-name>
+        <object-name>LDoor-ext-handle</object-name>
+        <object-name>LDoor-ext-handle-m</object-name>
+        <object-name>Lwindowlatch</object-name>
+		<object-name>Lwindowlatch_push</object-name>
+		<object-name>Lwindowlatch_f</object-name>
+        <object-name>LDoor-window</object-name>
+        <object-name>Lwindow</object-name>
+		<object-name>Lwindow_int</object-name>
+        <object-name>Door-intL</object-name>
+        <object-name>LDoor-int-handle</object-name>
+        <object-name>LDoor-int-handle2</object-name>
+
+                
+        <property alias="../../params/doors/left/property"/>
+        <interpolation>
+            <entry>
+                <ind>0.0</ind>
+                <dep>0.0</dep>
+            </entry>
+            <entry>
+                <ind>0.5</ind>
+                <dep>0</dep>
+            </entry>
+            <entry>
+                <ind>1</ind>
+                <dep>60.0</dep>
+            </entry>
+        </interpolation>
+        <axis>
+            <x1-m>1.79221</x1-m>
+            <y1-m>-0.507403</y1-m>
+            <z1-m>-0.0792</z1-m>
+            <x2-m>1.77271</x2-m>
+            <y2-m>-0.497894</y2-m>
+            <z2-m>-0.291132</z2-m>
+        </axis>
+    </animation>
+
+	<!-- Right Door -->
+
+    <animation>
+        <type>pick</type>
+        <object-name>RDoor-ext-handle-m</object-name>
+        <visible>true</visible>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>nasal</command>
+                <script>c152.rightDoor.toggle();</script>
+            </binding>
+        </action>
+        <hovered>
+            <binding>
+                <command>set-tooltip</command>
+                <tooltip-id>door-handle-l</tooltip-id>
+                <label>Open/Close Right Door</label>
+            </binding>
+        </hovered>
+    </animation>
+
+    <animation>
+        <type>pick</type>
+        <object-name>RDoor-int-handle</object-name>
+        <condition>
+            <equals>
+                <property>/sim/model/door-positions/rightDoor/opened</property>
+                <value>0.0</value>
+            </equals>
+        </condition>
+        <visible>true</visible>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>nasal</command>
+                <script>c152.rightDoor.toggle();</script>
+            </binding>
+        </action>
+        <hovered>
+            <binding>
+                <command>set-tooltip</command>
+                <tooltip-id>door-handle-int-r</tooltip-id>
+                <label>Open Right Door</label>
+            </binding>
+        </hovered>
+    </animation> 
+    <animation>
+        <type>pick</type>
+        <object-name>RDoor-int-handle2</object-name>
+        <condition>
+            <equals>
+                <property>/sim/model/door-positions/rightDoor/opened</property>
+                <value>1.0</value>
+            </equals>
+        </condition>
+        <visible>true</visible>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>nasal</command>
+                <script>c152.rightDoor.toggle();</script>
+            </binding>
+        </action>
+        <hovered>
+            <binding>
+                <command>set-tooltip</command>
+                <tooltip-id>door-close-R</tooltip-id>
+                <label>Close Right Door</label>
+            </binding>
+        </hovered>
+    </animation>
+
+   <animation>
+        <type>rotate</type>
+        <object-name>RDoor-int-handle</object-name>                
+        <property alias="../../params/doors/right/property"/>
+        <interpolation>
+            <entry>
+                <ind>0.0</ind>
+                <dep>0.0</dep>
+            </entry>
+            <entry>
+                <ind>0.15</ind>
+                <dep>-30.0</dep>
+            </entry>
+            <entry>
+                <ind>0.5</ind>
+                <dep>0.0</dep>
+            </entry>
+        </interpolation>
+        <axis>
+            <x1-m>2.14933</x1-m>
+            <y1-m>0.479912</y1-m>
+            <z1-m>0.025581</z1-m>
+            <x2-m>2.14933</x2-m>
+            <y2-m>0.479912</y2-m>
+            <z2-m>-0.012426</z2-m>
+        </axis>
+    </animation>
+
+   <animation>
+        <type>rotate</type>
+        <object-name>RDoor-ext-handle-m</object-name>                
+        <property alias="../../params/doors/right/property"/>
+        <interpolation>
+            <entry>
+                <ind>0.0</ind>
+                <dep>0.0</dep>
+            </entry>
+            <entry>
+                <ind>0.25</ind>
+                <dep>30.0</dep>
+            </entry>
+            <entry>
+                <ind>0.5</ind>
+                <dep>0.0</dep>
+            </entry>
+        </interpolation>
+        <axis>
+            <x1-m>2.65283</x1-m>
+            <y1-m>0.512356</y1-m>
+            <z1-m>0.074615</z1-m>
+            <x2-m>2.65283</x2-m>
+            <y2-m>0.512356</y2-m>
+            <z2-m>0.033221</z2-m>
+        </axis>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>RDoor-ext</object-name>
+        <object-name>RDoor-ext-handle</object-name>
+        <object-name>RDoor-ext-handle-m</object-name>
+        <object-name>Rwindowlatch</object-name>
+		<object-name>Rwindowlatch_push</object-name>
+		<object-name>Rwindowlatch_f</object-name>
+        <object-name>RDoor-window</object-name>
+        <object-name>Rwindow</object-name>
+		<object-name>Rwindow_int</object-name>
+        <object-name>Door-intR</object-name>
+        <object-name>RDoor-int-handle</object-name>
+        <object-name>RDoor-int-handle2</object-name>
+                
+        <property alias="../../params/doors/right/property"/>
+        <interpolation>
+            <entry>
+                <ind>0.0</ind>
+                <dep>0.0</dep>
+            </entry>
+            <entry>
+                <ind>0.5</ind>
+                <dep>0</dep>
+            </entry>
+            <entry>
+                <ind>1</ind>
+                <dep>-60.0</dep>
+            </entry>
+        </interpolation>
+        <axis>
+            <x1-m>1.79221</x1-m>
+            <y1-m>0.507403</y1-m>
+            <z1-m>-0.0792</z1-m>
+            <x2-m>1.77271</x2-m>
+            <y2-m>0.497894</y2-m>
+            <z2-m>-0.291132</z2-m>
+        </axis>
+    </animation>
+
+	<!-- Left window -->
+
+    <animation>
+        <type>pick</type>
+        <object-name>Lwindowlatch</object-name>
+        <visible>true</visible>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>nasal</command>
+                <script>c152.leftWindow.toggle();</script>
+            </binding>
+        </action>
+        <hovered>
+            <binding>
+                <command>set-tooltip</command>
+                <tooltip-id>window-handle-l</tooltip-id>
+                <label>Open/Close Left Window</label>
+            </binding>
+        </hovered>
+    </animation>
+
+   <animation>
+        <type>translate</type>
+		<object-name>Lwindowlatch_push</object-name>		
+        <property alias="/params/windows/left"/>
+        <interpolation>
+            <entry><ind>0.00</ind><dep> 0.0</dep></entry>
+            <entry><ind>0.01</ind><dep>-0.005</dep></entry>
+            <entry><ind>0.20</ind><dep> 0.0</dep></entry>
+			<entry><ind>1.00</ind><dep> 0.0</dep></entry>
+        </interpolation>
+		<axis>
+			<x>0</x>
+			<y>1</y>
+			<z>0</z>
+		</axis>
+		<center>
+			<x-m>2.29986</x-m>
+			<y-m>-0.492474</y-m>
+			<z-m>0.131969</z-m>
+		</center>
+    </animation>
+
+   <animation>
+        <type>rotate</type>
+        <object-name>Lwindowlatch</object-name>
+		<object-name>Lwindowlatch_push</object-name>		
+        <property alias="/params/windows/left"/>
+        <interpolation>
+            <entry><ind>0.00</ind><dep> 0.0</dep></entry>
+            <entry><ind>0.10</ind><dep> 0.0</dep></entry>
+            <entry><ind>0.50</ind><dep>90.0</dep></entry>
+            <entry><ind>0.55</ind><dep> 0.0</dep></entry>
+			<entry><ind>1.00</ind><dep> 0.0</dep></entry>
+        </interpolation>
+		<axis>
+			<x>0</x>
+			<y>1</y>
+			<z>0</z>
+		</axis>
+		<center>
+			<x-m>2.29986</x-m>
+			<y-m>-0.492474</y-m>
+			<z-m>0.131969</z-m>
+		</center>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>Lwindowlatch</object-name>
+		<object-name>Lwindowlatch_push</object-name>
+		<object-name>Lwindowlatch_f</object-name>
+        <object-name>LDoor-window</object-name>
+        <object-name>Lwindow</object-name>
+		<object-name>Lwindow_int</object-name>
+               
+        <property alias="/params/windows/left"/>
+        <interpolation>
+            <entry><ind>0.0</ind><dep>0.0</dep></entry>
+            <entry><ind>0.5</ind><dep>0</dep></entry>
+            <entry><ind>1</ind><dep>30.0</dep></entry>
+        </interpolation>
+        <axis>
+            <x1-m>2.63920</x1-m>
+            <y1-m>-0.51136</y1-m>
+            <z1-m>0.44385</z1-m>
+            <x2-m>1.91864</x2-m>
+            <y2-m>-0.51116</y2-m>
+            <z2-m>0.44448</z2-m>
+        </axis>
+    </animation>
+
+	<!-- Right window -->
+
+    <animation>
+        <type>pick</type>
+        <object-name>Rwindowlatch</object-name>
+        <visible>true</visible>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>nasal</command>
+                <script>c152.rightWindow.toggle();</script>
+            </binding>
+        </action>
+        <hovered>
+            <binding>
+                <command>set-tooltip</command>
+                <tooltip-id>window-handle-l</tooltip-id>
+                <label>Open/Close Right Window</label>
+            </binding>
+        </hovered>
+    </animation>
+
+   <animation>
+        <type>translate</type>
+		<object-name>Rwindowlatch_push</object-name>		
+        <property alias="/params/windows/right"/>
+        <interpolation>
+            <entry><ind>0.00</ind><dep> 0.0</dep></entry>
+            <entry><ind>0.01</ind><dep>0.005</dep></entry>
+            <entry><ind>0.20</ind><dep> 0.0</dep></entry>
+			<entry><ind>1.00</ind><dep> 0.0</dep></entry>
+        </interpolation>
+		<axis>
+			<x>0</x>
+			<y>1</y>
+			<z>0</z>
+		</axis>
+		<center>
+			<x-m>2.29986</x-m>
+			<y-m>0.494714</y-m>
+			<z-m>0.131969</z-m>
+		</center>
+    </animation>
+
+   <animation>
+        <type>rotate</type>
+        <object-name>Rwindowlatch</object-name>
+		<object-name>Rwindowlatch_push</object-name>		
+        <property alias="/params/windows/right"/>
+        <interpolation>
+            <entry><ind>0.00</ind><dep> 0.0</dep></entry>
+            <entry><ind>0.10</ind><dep> 0.0</dep></entry>
+            <entry><ind>0.50</ind><dep>90.0</dep></entry>
+            <entry><ind>0.55</ind><dep> 0.0</dep></entry>
+			<entry><ind>1.00</ind><dep> 0.0</dep></entry>
+        </interpolation>
+		<axis>
+			<x>0</x>
+			<y>1</y>
+			<z>0</z>
+		</axis>
+		<center>
+			<x-m>2.29986</x-m>
+			<y-m>0.494714</y-m>
+			<z-m>0.131969</z-m>
+		</center>
+    </animation>
+
+    <animation>
+        <type>rotate</type>
+        <object-name>Rwindowlatch</object-name>
+		<object-name>Rwindowlatch_push</object-name>
+		<object-name>Rwindowlatch_f</object-name>
+        <object-name>RDoor-window</object-name>
+        <object-name>Rwindow</object-name>
+		<object-name>Rwindow_int</object-name>
+               
+        <property alias="/params/windows/right"/>
+        <interpolation>
+            <entry><ind>0.0</ind><dep>0.0</dep></entry>
+            <entry><ind>0.5</ind><dep>0</dep></entry>
+            <entry><ind>1</ind><dep>-30.0</dep></entry>
+        </interpolation>
+        <axis>
+            <x1-m>2.63920</x1-m>
+            <y1-m>0.51136</y1-m>
+            <z1-m>0.44385</z1-m>
+            <x2-m>1.91864</x2-m>
+            <y2-m>0.51116</y2-m>
+            <z2-m>0.44448</z2-m>
+        </axis>
+    </animation>
+
+    <!-- Pick animation for the gloveboxlock and door -->
+    <animation>
+        <type>pick</type>
+        <object-name>glovebox</object-name>
+        <object-name>glovebox_handle</object-name>
+        <visible>true</visible>
+        <action>
+            <button>0</button>
+            <repeatable>false</repeatable>
+            <binding>
+                <command>nasal</command>
+                <script>c152.gloveboxDoor.toggle();</script>
+            </binding>
+            <binding>
+                <command>nasal</command>
+                <script>c152.click("glove_compartment_opening", 1.2)</script>
+            </binding>
+            <binding>
+                <command>nasal</command>
+                <script>c152.click("glove_compartment_closing", 1.2)</script>
+            </binding>
+        </action>
+        <hovered>
+            <binding>
+                <command>set-tooltip</command>
+                <tooltip-id>door-handle-glovebox</tooltip-id>
+                <label>Glovebox Open/Close</label>
+            </binding>
+        </hovered>
+    </animation>
+    <!-- Glovebox door animation -->
+    <animation>
+        <type>rotate</type>
+        <object-name>glovebox</object-name>
+        <object-name>glovebox_handle</object-name>
+        <property alias="../../params/glovebox/property"/>
+        <interpolation>
+            <entry>
+                <ind>0.0</ind>
+                <dep>0.0</dep>
+            </entry>
+            <entry>
+                <ind>0.55</ind>
+                <dep>-40.0</dep>
+            </entry>
+            <entry>
+                <ind>1</ind>
+                <dep>-80</dep>
+            </entry>
+        </interpolation>
+        <center>
+            <x-m>1.65275</x-m>
+            <y-m>0.378205</y-m>
+            <z-m>-0.073168</z-m>
+        </center>
+         <axis>
+            <x> 0.0</x>
+            <y>-1.0</y>
+            <z> 0.0</z>
+        </axis>
+    </animation>
+
+    <!-- Towbar -->
+    <model>
+        <path>Exterior/towbar/towbar.xml</path>
+		<offsets>
+			<x-m>-0.175</x-m>
+			<y-m>-0.012</y-m>
+			<z-m>0.048</z-m>
+        </offsets>
+    </model>
+
+    <!-- Pilot and co-pilot -->
+    <model>
+        <name>Pilot</name>
+        <path>Human/female-pilot.xml</path>
+        <offsets>
+            <x-m> 2.32 </x-m>
+            <y-m>-0.246 </y-m>
+            <z-m>-1.23 </z-m>
+        </offsets>
+    </model>
+    <model>
+        <name>Copilot</name>
+        <path>Human/male-copilot.xml</path>
+        <offsets>
+            <x-m> 2.32 </x-m>
+            <y-m> 0.251 </y-m>
+            <z-m>-1.23 </z-m>
+        </offsets>
+    </model>
+
+    <!-- Pilot visible only when not in the cockpit, the walker is not activated and if there is enough weight on his seat -->
+    <animation>
+        <type>select</type>
+        <object-name>Pilot</object-name>
+        <condition>
+            <and>
+                <!-- Note: the sim/ properties do NOT start with a /,
+                     which means that FlightGear tries to find them in
+                     either:
+
+                        (a) the root (/) for the local aircraft, or:
+                        (b) in /ai/models/multiplayer[i]
+
+                     In the case of (b), the properties do not exist, thus
+                     the <not-equals> gets evaluated to true (always), which
+                     is what we want, but this behavior is error-prone.
+                -->
+                <not-equals>
+                    <property>sim/current-view/name</property>
+                    <value>Cockpit View</value>
+                </not-equals>
+                <not-equals>
+                    <property>sim/current-view/name</property>
+                    <value>IFR Training View</value>
+                </not-equals>
+                <not>
+                    <property>sim/walker/outside</property>
+                </not>
+                <property>pax/pilot/present</property>
+                <property>sim/model/occupants</property>
+            </and>
+        </condition>
+    </animation>
+
+    <!-- Co-pilot not visible if not enough weight on his seat or if using Cockpit Right Seat View-->
+    <animation>
+        <type>select</type>
+        <object-name>Copilot</object-name>
+        <condition>
+            <and>
+                <not-equals>
+                    <property>sim/current-view/name</property>
+                    <value>Cockpit View</value>
+                </not-equals> 
+				<not-equals>
+                    <property>sim/current-view/name</property>
+                    <value>Cockpit Right Seat View</value>
+                </not-equals>
+                <property>pax/co-pilot/present</property>
+                <property>sim/model/occupants</property>
+            </and>
+        </condition>
+    </animation>
+
+</PropertyList>

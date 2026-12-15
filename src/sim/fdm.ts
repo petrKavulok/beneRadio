@@ -42,7 +42,16 @@ export interface AircraftParams {
   restHeight: number; restPitch: number;
   eye: THREE.Vector3;
   speeds: { vs0: number; vs1: number; vr: number; vx: number; vy: number; vfe: number; vno: number; vne: number; approach: number; vmc?: number; vyse?: number; whiteTop: number };
+  /** type as said on the radio ("P2002", "Cessna 152", …) */
+  radioType?: string;
+  /** FlightGear model x (aft) → sim z shift, so the model's CG sits at the origin */
+  modelShift?: number;
+  /** tachometer scale; default = Rotax 912 (0–7000, green 1400–5500, yellow to 5800) */
+  tach?: Tach;
 }
+
+export interface Tach { max: number; green: [number, number]; yellow: [number, number] | null; red: number; step: number; label: string; div: number }
+export const ROTAX_TACH: Tach = { max: 7000, green: [1400, 5500], yellow: [5500, 5800], red: 5800, step: 1000, label: 'RPM ×1000', div: 1000 };
 
 export interface EngineState { rpm: number; running: boolean; starting: number; failed: boolean; thrust: number }
 
@@ -121,7 +130,7 @@ export class Aircraft {
         if (e.starting <= 0) e.running = !e.failed;
       }
       const target = e.running ? d.idleRpm + c.throttle * (d.maxRpm - d.idleRpm) + V * 8 : e.starting > 0 ? 800 : V * 25;
-      e.rpm += (Math.min(target, 5800) - e.rpm) * Math.min(1, dt * (e.running ? 3 : 1));
+      e.rpm += (Math.min(target, d.maxRpm * 1.06) - e.rpm) * Math.min(1, dt * (e.running ? 3 : 1));
       const pwr = e.running ? clamp((e.rpm - d.idleRpm) / (d.maxRpm - d.idleRpm), 0, 1) : 0;
       const t = pwr * Math.min(d.staticThrust, (d.power * d.propEff) / Math.max(V, 1)) - (e.running ? 0 : 0.6 * V);
       e.thrust = t;

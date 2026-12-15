@@ -21,8 +21,6 @@ export const VISUAL_OPTIONS = [
   { id: 'p2010', label: 'Tecnam P2010' },
   { id: 'c152', label: 'Cessna 152' },
   { id: 'c172', label: 'Cessna 172' },
-  { id: 'v35', label: 'Beechcraft Bonanza V35' },
-  { id: 'l200', label: 'Let L-200 Morava' },
 ] as const;
 export type VisualId = typeof VISUAL_OPTIONS[number]['id'];
 
@@ -196,13 +194,9 @@ export async function detailedVisual(livery = 'Default'): Promise<AircraftVisual
 }
 
 export async function makeVisual(id: VisualId, livery: string): Promise<AircraftVisual> {
-  if (id === 'c152' || id === 'c172' || id === 'p2010' || id === 'v35') {
+  if (id === 'c152' || id === 'c172' || id === 'p2010') {
     const { gaVisual } = await import('./ga-visuals');
     return gaVisual(id, livery);
-  }
-  if (id === 'l200') {
-    const { l200Visual } = await import('./l200-visual');
-    return l200Visual(livery, livreg.reg);
   }
   if (id === 'p2006t') {
     const { p2006tVisual } = await import('./p2006t-visual');

@@ -114,15 +114,12 @@ Pick the model and livery at the bottom left; the choice is saved in the browser
   and engine-failure training (**U** / **I**). Its own flight numbers are in `src/sim/p2006t.ts`.
   The **🎖 Czech Air Force** livery (`src/models/military.ts`) is two-tone grey with roundels, a fin flash, a 4-digit serial (the Reg box),
   an anti-glare panel and the FLIR turret, radar and SATCOM shown. Callsign: "CZECH AIR FORCE 0731".
-- **Tecnam P2010**, **Cessna 152**, **Cessna 172** and **Beechcraft Bonanza V35** (V-tail, retractable gear) are FlightGear
+- **Tecnam P2010**, **Cessna 152** and **Cessna 172** are FlightGear
   models (GPL v2, credits below and in each `public/models/<type>/` folder), loaded by the generic `src/models/fg-visual.ts`:
   it rebuilds the model's part groups and drives the moving parts straight from the model's FlightGear XML (control
-  surfaces, ruddervators, flaps, propeller, gear retraction, steering, wheels). Liveries: the original paint plus
-  recoloured variants; the Bonanza has no paint texture of its own, so its liveries – **🩵 Baby blue & pink**, **🩷 Baby
-  pink & blue** and **Classic white & navy** – are painted in 3D (`paintByGeometry`). Big textures were converted to JPEG.
-- **Let L-200 Morava** (twin, retractable gear) is built in code (`src/models/l200-visual.ts`) – no free 3D model of
-  it exists – to its real dimensions, with three liveries and the registration from the Reg box on the tail boom.
-- Flight numbers of the five extra types (POH-based, checked against stall / climb / top speed by
+  surfaces, flaps, propeller, steering, wheels). Liveries: the original paint plus
+  recoloured variants. Big textures were converted to JPEG.
+- Flight numbers of the three extra types (POH-based, checked against stall / climb / top speed by
   `scripts/types-fdm-test.ts`) are in `src/sim/ga-aircraft.ts`; each has its own tachometer scale and radio type name.
 - **Simple model (original)** is the procedural low-poly model from `src/sim/p2002.ts`. It is no longer offered in the menu and is only used as a fallback if the detailed model fails to load.
 
@@ -210,6 +207,5 @@ node --import tsx scripts/fdm-test.ts             # headless physics checks
 - Tecnam P2002 Sierra, P2006T and P2010 3D models: © Emmanuel Baranger (helijah), FlightGear FGAddon, GPL v2+
 - Cessna 152 3D model: Adrián Fernández (awall086), Gilberto Agostinho (gsagostinho) et al., FlightGear FGAddon `c152`, GPL v2
 - Cessna 172P 3D model: the c172p team (github.com/c172p-team/c172p), GPL v2
-- Beechcraft Bonanza V35 3D model: flyingfisch et al. (github.com/FGMEMBERS/beech-v35), GPL v2
 
 Keep the in-app credit line if you publish it.

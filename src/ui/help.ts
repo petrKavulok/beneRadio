@@ -33,7 +33,7 @@ Fun physics – roughly P2002-like, not a certified simulator.</p>
 <p><b>P2006T:</b> rotate 65 kt · Vy 83 · Vyse 82 (blue line) · Vmc 62 (red line) · approach 75 kt · Vfe 93. Engine failure: pitch for the blue line, rudder on the live engine, bank 3–5° towards it.</p>
 <p><b>P2002 speeds:</b> rotate 50 kt · Vx 60 · Vy 66 · approach 60 kt (flaps LDG) · Vfe 70 · Vne 145 · stall ~42–47 kt.
 Circuit altitude 2460 ft AMSL (field 1322 ft). RWY 06 & 09 left-hand, 24 & 27 right-hand circuits.</p>
-<p style="opacity:.7">Data: orthophoto &amp; DMR 5G elevation © ČÚZK (CC BY 4.0) · elevation tiles © Mapzen/Terrarium (AWS Open Data) · buildings, forests, places © OpenStreetMap contributors (ODbL), vector tiles OpenFreeMap · aerodrome chart: ŘLP ČR VFR Manual · Aircraft 3D models (GPL v2): Tecnam P2002 / P2006T / P2010 © Emmanuel Baranger (helijah), Cessna 152 © awall086 &amp; gsagostinho (FGAddon), Cessna 172P © c172p team, Bonanza V35 © flyingfisch (FGMEMBERS); L-200 Morava built for BeneSim.<br>Not for real-world navigation or training credit. Holding point positions are approximate.</p>
+<p style="opacity:.7">Data: orthophoto &amp; DMR 5G elevation © ČÚZK (CC BY 4.0) · elevation tiles © Mapzen/Terrarium (AWS Open Data) · buildings, forests, places © OpenStreetMap contributors (ODbL), vector tiles OpenFreeMap · aerodrome chart: ŘLP ČR VFR Manual · Aircraft 3D models (GPL v2): Tecnam P2002 / P2006T / P2010 © Emmanuel Baranger (helijah), Cessna 152 © awall086 &amp; gsagostinho (FGAddon), Cessna 172P © c172p team.<br>Not for real-world navigation or training credit. Holding point positions are approximate.</p>
 <p>Press <b>H</b> to close.</p>
 `;
 

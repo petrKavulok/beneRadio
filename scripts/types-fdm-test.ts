@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Aircraft, type Controls, type Env, type AircraftParams } from '../src/sim/fdm';
 import { P2002 } from '../src/sim/p2002';
 import { P2006T } from '../src/sim/p2006t';
-import { C152, C172, P2010, V35, L200 } from '../src/sim/ga-aircraft';
+import { C152, C172, P2010 } from '../src/sim/ga-aircraft';
 
 const env: Env = { heightAt: () => 0, surfaceAt: () => 0, hitsBuilding: () => false, wind: new THREE.Vector3() };
 const KT = 1.944, FT = 3.281, DT = 1 / 240;
@@ -63,4 +63,4 @@ function run(A: AircraftParams) {
   };
 }
 
-for (const A of [P2002, P2006T, P2010, C152, C172, V35, L200]) console.log(JSON.stringify(run(A)));
+for (const A of [P2002, P2006T, P2010, C152, C172]) console.log(JSON.stringify(run(A)));

@@ -2,11 +2,9 @@
 import type { AircraftParams } from './sim/fdm';
 import { P2002 } from './sim/p2002';
 import { P2006T } from './sim/p2006t';
-import { L200 } from './sim/ga-aircraft';
 import { LIVERIES, SCHOOL, type VisualId } from './models/visuals';
 import { P2006T_LIVERIES } from './models/p2006t-visual';
 import { GA_SPECS } from './models/ga-visuals';
-import { L200_LIVERIES, l200LiveryLabel } from './models/l200-visual';
 
 export interface TypeInfo {
   id: VisualId; label: string; params: AircraftParams;
@@ -31,7 +29,5 @@ export const TYPES: TypeInfo[] = [
   ga('p2010', 'Tecnam P2010', 14),
   ga('c152', 'Cessna 152', 14),
   ga('c172', 'Cessna 172', 15),
-  ga('v35', 'Beechcraft Bonanza V35 (V-tail)', 15),
-  { id: 'l200', label: 'Let L-200 Morava (twin)', params: L200, liveries: L200_LIVERIES, liveryLabel: l200LiveryLabel, liveryKey: 'lkbe.livery.l200', regKind: 'civil', camDist: 17 },
 ];
 export const typeOf = (id: string) => TYPES.find((t) => t.id === id) ?? TYPES[0];

@@ -59,7 +59,7 @@ function findPoints(root: THREE.Object3D): Pts {
 }
 
 export interface LightState { running: boolean; onGround: boolean; gsKt: number; aglFt: number }
-export interface AircraftLights { update(dt: number, s: LightState): void; dispose(): void }
+export interface AircraftLights { update(dt: number, s: LightState): void; show(on: boolean): void; dispose(): void }
 
 export function addAircraftLights(root: THREE.Object3D): AircraftLights {
   const P = findPoints(root);
@@ -96,6 +96,7 @@ export function addAircraftLights(root: THREE.Object3D): AircraftLights {
       ll.visible = landing;
       spot.intensity = landing ? 320 : 0;
     },
+    show(on) { grp.visible = on; },
     dispose() { root.remove(grp); spot.dispose(); },
   };
 }

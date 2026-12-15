@@ -3,16 +3,30 @@ import * as THREE from 'three';
 import { parseAC, buildAC } from './ac3d';
 import { buildP2002Model, animateModel } from '../sim/p2002';
 import { Controls } from '../sim/fdm';
+import type { Part } from '../sim/damage';
 import { makeSchoolLivery } from './livery';
 import { makeFlameLivery } from './flames';
 
 export interface AircraftVisual {
   root: THREE.Object3D;
   eye: THREE.Vector3;
-  animate(c: Controls, rpm: number, dt: number, groundSpeed: number, cockpit: boolean, extra?: { gearPos?: number; rpms?: number[] }): void;
+  animate(c: Controls, rpm: number, dt: number, groundSpeed: number, cockpit: boolean, extra?: VisualExtra): void;
+  /** meshes that make up a breakable part (they come off as debris) */
+  parts?(p: Part): THREE.Object3D[];
   setLivery(name: string, reg?: string): void;
   clone(livery?: string): AircraftVisual;
 }
+
+export interface VisualExtra {
+  gearPos?: number; rpms?: number[];
+  /** actual flap deflection per side, 0..1 of full flap (from the flight model) */
+  flaps?: readonly [number, number];
+  /** 0..1 airframe buffet / flutter: control surfaces shake */
+  buffet?: number;
+}
+
+/** Shake of control surfaces in buffet / flutter (deg), different per surface. */
+export const flutterDeg = (buffet: number, t: number, k: number) => buffet * 7 * Math.sin(t * (40 + k * 7) + k);
 
 export const VISUAL_OPTIONS = [
   { id: 'detailed', label: 'Tecnam P2002 Sierra' },
@@ -152,16 +166,23 @@ export async function detailedVisual(livery = 'Default'): Promise<AircraftVisual
   root.traverse((o) => { o.castShadow = (o as THREE.Mesh).isMesh && !(((o as THREE.Mesh).material as THREE.MeshStandardMaterial).transparent); });
 
   const set = (p: THREE.Object3D, deg: number) => p.quaternion.setFromAxisAngle(p.userData.axis as THREE.Vector3, THREE.MathUtils.degToRad(deg));
-  let spin = 0, roll = 0, flapPos = 0;
+  let spin = 0, roll = 0, flapL = 0, flapR = 0, tt = 0;
   const parts = (n: string) => root.getObjectByName(n);
+  const PARTS: Record<Part, string[]> = {
+    flapL: ['voletG'], flapR: ['voletD'], ailL: ['aileronG'], ailR: ['aileronD'], elevator: ['profondeur'], rudder: ['direction'],
+    gearDoors: [], wings: ['ailes', 'aileronG', 'aileronD', 'voletG', 'voletD'],
+  };
   const v: AircraftVisual = {
     root, eye: new THREE.Vector3(-0.26, 0.54, 0.22),
-    animate(c, rpm, dt, gs, cockpit) {
-      set(elev, -c.elevator * 15 - c.trim * 3);
-      set(rud, c.rudder * 15);
-      set(ailL, c.aileron * 15); set(ailR, -c.aileron * 15);
-      flapPos += (([0, 15, 40][c.flaps] / 40) - flapPos) * Math.min(1, dt * 1.2);
-      set(flL, flapPos * 40); set(flR, flapPos * 40);
+    animate(c, rpm, dt, gs, cockpit, extra) {
+      tt += dt;
+      const bf = extra?.buffet ?? 0;
+      set(elev, -c.elevator * 15 - c.trim * 3 + flutterDeg(bf, tt, 1));
+      set(rud, c.rudder * 15 + flutterDeg(bf, tt, 2));
+      set(ailL, c.aileron * 15 + flutterDeg(bf, tt, 3)); set(ailR, -c.aileron * 15 + flutterDeg(bf, tt, 4));
+      if (extra?.flaps) [flapL, flapR] = extra.flaps;
+      else { flapL += (([0, 15, 40][c.flaps] / 40) - flapL) * Math.min(1, dt * 1.2); flapR = flapL; }
+      set(flL, flapL * 40); set(flR, flapR * 40);
       set(nose, -c.rudder * 25);
       spin += (rpm / 60) * 360 * dt; roll += (gs / 0.17) * 57.3 * dt;
       set(prop, spin % 360);
@@ -184,6 +205,7 @@ export async function detailedVisual(livery = 'Default'): Promise<AircraftVisual
         });
       });
     },
+    parts: (p) => PARTS[p].map(parts).filter((o): o is THREE.Object3D => !!o),
     clone: () => { throw new Error('use detailedVisual()'); },
   };
   if (livery !== 'Default') v.setLivery(livery);

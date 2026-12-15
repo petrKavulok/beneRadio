@@ -12,6 +12,7 @@ import type { Airport } from './airport/types';
 import { buildBuildings, obstacleIndex, Bld } from './world/buildings';
 import { buildEnvironment, TIME_OPTIONS, TimeOfDay } from './world/env';
 import { buildAirfield } from './airport/objects';
+import { Debris } from './models/debris';
 import { Aircraft, Env } from './sim/fdm';
 import { P2002 } from './sim/p2002';
 import { P2006T } from './sim/p2006t';
@@ -136,6 +137,7 @@ async function main() {
   };
   let acLights: AircraftLights;
   async function loadVisuals() {
+    debris.restore();
     if (visual) scene.remove(visual.root);
     parked.forEach((p) => scene.remove(p.root));
     visual = await makeVisual(visualId, livery);
@@ -150,6 +152,7 @@ async function main() {
       scene.add(p.root);
     });
   }
+  const debris = new Debris(scene, (x, z) => geo.heightAt(x, z));
   let ac = new Aircraft(paramsFor());
   const input = new Input(canvas);
   await loadVisuals();
@@ -161,6 +164,7 @@ async function main() {
     const s = startAp.stands[standIdx % startAp.stands.length];
     // make sure streamed/baked ground is there before placing
     stream.update(new THREE.Vector3(s.pos[0], geo.heightAt(s.pos[0], s.pos[1]) + 50, s.pos[1]), geo.heightAt(s.pos[0], s.pos[1]));
+    debris.restore();
     ac.place(s.pos[0], s.pos[1], s.hdg, fdmEnv);
     ac.running = false; ac.rpm = 0;
     Object.assign(input.c, { throttle: 0, parking: true, flaps: 0, trim: 0.15, elevator: 0, aileron: 0, rudder: 0, gearDown: true });
@@ -347,13 +351,13 @@ async function main() {
     };
   }
 
-  (window as unknown as { sim: unknown }).sim = { pendingJobs, jobTimes, env, ac, input, lesson, atc, chase, get busted() { return busted; }, voice, geo, rig, scene, granny, police, stream, villages, airports, renderer, camera, get visual() { return visual; } };
+  (window as unknown as { sim: unknown }).sim = { pendingJobs, jobTimes, env, get ac() { return ac; }, input, lesson, atc, chase, get busted() { return busted; }, voice, geo, rig, scene, granny, police, stream, villages, airports, renderer, camera, get visual() { return visual; } };
   let started = false;
   report.setContext(() => ({
     Airport: lesson.ap.icao, Aircraft: visualId, Livery: livery, Phase: lesson.phase, 'Time of day': env.time, View: rig.view,
     FPS: (window as unknown as { simFps?: number }).simFps, 'Pixel ratio': renderer.getPixelRatio(), Shadows: renderer.shadowMap.enabled,
     Position: `x ${Math.round(ac.pos.x)} z ${Math.round(ac.pos.z)} · ${Math.round(ac.pos.y * 3.281)} ft · ${Math.round(ac.ias * 1.944)} kt`,
-    'Engine running': ac.running, Crashed: ac.crashed,
+    'Engine running': ac.running, Crashed: ac.crashed, Damage: ac.dmg.summary().join(', ') || 'none',
   }));
   // big Restart button after a crash or an arrest
   const restartBtn = $('restartBtn');
@@ -361,7 +365,14 @@ async function main() {
   splash.ready(() => { started = true; sound.start(); });
   const clock = new THREE.Timer();
   let fpsAcc = 0, fpsN = 0;
-  let acc = 0, t = 0, panelT = 0, lastOnGround = true;
+  let acc = 0, t = 0, panelT = 0, lastOnGround = true, dmgN = 0;
+  /** flap indicator text when a flap is jammed or gone */
+  const flapFault = () => {
+    const [l, r] = ac.dmg.flap;
+    if (l === 'ok' && r === 'ok') return null;
+    const w = (f: string) => (f === 'gone' ? 'GONE' : 'JAM');
+    return l === r ? w(l) : l !== 'ok' && r !== 'ok' ? 'DAMAGED' : l !== 'ok' ? `L ${w(l)}` : `R ${w(r)}`;
+  };
   const STEP = 1 / 240;
 
   renderer.setAnimationLoop(() => {
@@ -387,6 +398,14 @@ async function main() {
       acc += dt;
       while (acc >= STEP) { ac.step(STEP, input.c, fdmEnv); acc -= STEP; }
       if (ac.onGround && !lastOnGround) sound.thump(ac.touchdownVs / 2);
+      // airframe damage: parts come off as debris, a bang, a red line in the radio strip and the debrief
+      for (const e of ac.dmg.drain()) {
+        if (e.part) debris.breakOff(visual.parts?.(e.part) ?? [], ac.vel, e.part === 'wings');
+        sound.thump(e.part ? 3 : 1.5);
+        lesson.notice(`dmg${++dmgN}`, 14, `DAMAGE: ${e.text}`);
+        if (!e.fatal) lesson.score.push(`💥 ${e.text}`);
+      }
+      debris.update(dt);
       lastOnGround = ac.onGround;
       const st0 = acState();
       atc.update(st0, dt);
@@ -403,12 +422,14 @@ async function main() {
     if (input.mouse.wheel) { rig.zoom(input.mouse.wheel); input.mouse.wheel = 0; }
 
     visual.root.position.copy(ac.pos); visual.root.quaternion.copy(ac.quat);
-    visual.animate(input.c, ac.rpm, dt, Math.hypot(ac.vel.x, ac.vel.z), rig.view === 'cockpit', { gearPos: ac.gearPos, rpms: ac.eng.map((e) => e.rpm) });
+    visual.animate(input.c, ac.rpm, dt, Math.hypot(ac.vel.x, ac.vel.z), rig.view === 'cockpit', { gearPos: ac.gearPos, rpms: ac.eng.map((e) => e.rpm), flaps: ac.flapFrac, buffet: ac.crashed ? 0 : ac.dmg.buffet });
     {
       const gnd = geo.heightAt(ac.pos.x, ac.pos.z);
+      acLights.show(!ac.crashed); // a wreck has no electrics (and a broken-off wing takes its lights)
       acLights.update(dt, { running: ac.running || ac.starting > 0, onGround: ac.onGround, gsKt: Math.hypot(ac.vel.x, ac.vel.z) * 1.944, aglFt: (ac.pos.y - gnd - ac.A.restHeight) * 3.281 });
     }
     rig.eye.copy(visual.eye);
+    rig.shake = paused || ac.crashed ? 0 : ac.dmg.buffet;
     rig.update(dt, ac.pos, ac.quat, ac.heading());
     env.follow(ac.pos);
     airfields.forEach((a) => a.updateWindsocks(lesson.windFrom, lesson.windKt, t));
@@ -434,7 +455,7 @@ async function main() {
       panel.draw({
         iasKt: st.ias, altFt: st.altFt, vsFpm: ac.vs * 196.85, hdgMag: (st.hdg - 5 + 360) % 360,
         pitch: e.x, bank: -e.z, turnRate: ac.turnGyro, slip: (ac.ball / 0.26) * 0.36, rpm: ac.rpm, throttle: input.c.throttle, flaps: input.c.flaps,
-        trim: input.c.trim, parking: input.c.parking, brakes: input.c.brakeL + input.c.brakeR > 0, running: ac.running,
+        trim: input.c.trim, flapFault: flapFault(), parking: input.c.parking, brakes: input.c.brakeL + input.c.brakeR > 0, running: ac.running,
         stall: ac.stall && !ac.onGround, qnh: lesson.qnh,
         stick: { x: input.c.aileron, y: input.c.elevator, rudder: input.c.rudder },
         speeds: ac.A.speeds, rpms: ac.eng.map((e) => e.rpm), engOk: ac.eng.map((e) => e.running), gear: ac.A.retractable ? ac.gearPos : null, navBrg: nav ? nav.brgMag : null,
@@ -447,7 +468,7 @@ async function main() {
       if (touch) { const i = lessonHtml.indexOf('\n\n'); if (i > 0) lessonHtml = `<div class="hdr">${lessonHtml.slice(0, i)}</div>${lessonHtml.slice(i + 2)}`; }
       $('msg').innerHTML = (touch ? '<span class="pill">📋 Lesson</span>' : '') + lessonHtml + (nav ? `\n\n<b style="color:#ff7df5">→ ${nav.icao} ${nav.name}</b>: ${nav.distNm.toFixed(1)} NM, course <b>${fmtBrg(nav.brgMag)}°</b>${nav.eteMin !== null ? `, ETE ${Math.round(nav.eteMin)} min` : ''}${nav.distNm < 4 && !st.onGround ? ` – join the ${nav.icao} circuit at ${airports.find((a) => a.icao === nav.icao)!.circuitFt} ft and call ${airports.find((a) => a.icao === nav.icao)!.callName}` : ''}` : '') + (paused ? (touch ? '\n\n<b>PAUSED</b>' : '\n\n<b>PAUSED</b> – Esc to resume') : '') + (touch ? '' : `\n\n<span style="opacity:.6">H = help · C = view (${rig.view}) · M = map${input.mouseYoke ? ' · mouse yoke ON' : ''}</span>`);
     }
-    hud.draw(camera, showLabels, lesson.target, st, nav && nav.distNm > 0.6 ? nav : null);
+    hud.draw(camera, showLabels, lesson.target, st, nav && nav.distNm > 0.6 ? nav : null, paused ? [] : ac.dmg.warnings);
   });
 }
 

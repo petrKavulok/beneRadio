@@ -44,5 +44,6 @@ export const P2006T: AircraftParams = {
   restHeight: 1.35, restPitch: 0,
   eye: new THREE.Vector3(-0.29, 0.5, -1.95 + SHIFT),
   speeds: { vs0: 54, vs1: 62, vr: 65, vx: 74, vy: 83, vfe: 93, vno: 138, vne: 171, approach: 75, vmc: 62, vyse: 82, whiteTop: 93 },
+  limits: { va: 122, vle: 122, n: [3.8, -1.78] },
 };
 export const P2006T_SHIFT = SHIFT;

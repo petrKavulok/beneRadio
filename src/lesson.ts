@@ -96,6 +96,14 @@ export class Lesson {
 
   radio(...lines: string[]) { this.radioTagged('', 20, ...lines); }
 
+  /** A highlighted line in the radio strip that isn't spoken (e.g. airframe damage). */
+  notice(tag: string, ttl: number, text: string) {
+    this.radioLog = this.radioLog.filter((e) => e.tag !== tag);
+    this.radioLog.push({ text, age: 0, ttl, tag });
+    this.radioLog = this.radioLog.slice(-4);
+    this.renderRadio();
+  }
+
   /** Radio lines with a tag (e.g. an ATC warning kind) and a time-to-live in seconds. */
   radioTagged(tag: string, ttl: number, ...lines: string[]) {
     lines.forEach((l) => this.onSay(l));

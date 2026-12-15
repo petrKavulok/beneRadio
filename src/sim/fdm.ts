@@ -3,6 +3,7 @@
 // roughly, not certified data. Engines push at their real positions, so a failed engine on
 // a twin yaws the aircraft by itself; retractable gear only carries load when down.
 import * as THREE from 'three';
+import { Damage } from './damage';
 
 export interface Controls {
   elevator: number;  // -1..1, + = stick back (nose up)
@@ -42,6 +43,8 @@ export interface AircraftParams {
   restHeight: number; restPitch: number;
   eye: THREE.Vector3;
   speeds: { vs0: number; vs1: number; vr: number; vx: number; vy: number; vfe: number; vno: number; vne: number; approach: number; vmc?: number; vyse?: number; whiteTop: number };
+  /** structural limits: manoeuvring speed, gear extended speed (kt), limit load factors (+/-) */
+  limits?: { va: number; vle?: number; n?: readonly [number, number] };
 }
 
 export interface EngineState { rpm: number; running: boolean; starting: number; failed: boolean; thrust: number }
@@ -49,6 +52,22 @@ export interface EngineState { rpm: number; running: boolean; starting: number; 
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3();
 const qInv = new THREE.Quaternion(), qTmp = new THREE.Quaternion();
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+type FlapFx = { dCL: number; dCLmax: number; dCD: number; dCm: number };
+/** Flap increments at any deflection, interpolated in the type's flap table. */
+function flapAt(A: AircraftParams, deg: number, o: FlapFx): FlapFx {
+  const f = A.flaps;
+  let i = 1;
+  while (i < f.length - 1 && deg > f[i].deg) i++;
+  const t = clamp((deg - f[i - 1].deg) / (f[i].deg - f[i - 1].deg), 0, 1);
+  o.dCL = f[i - 1].dCL + (f[i].dCL - f[i - 1].dCL) * t;
+  o.dCLmax = f[i - 1].dCLmax + (f[i].dCLmax - f[i - 1].dCLmax) * t;
+  o.dCD = f[i - 1].dCD + (f[i].dCD - f[i - 1].dCD) * t;
+  o.dCm = f[i - 1].dCm + (f[i].dCm - f[i - 1].dCm) * t;
+  return o;
+}
+const flL: FlapFx = { dCL: 0, dCLmax: 0, dCD: 0, dCm: 0 }, flR: FlapFx = { dCL: 0, dCLmax: 0, dCD: 0, dCm: 0 };
+/** flaps run from up to fully down in this many seconds (electric actuator) */
+const FLAP_TIME = 5;
 
 export class Aircraft {
   pos = new THREE.Vector3();
@@ -60,6 +79,14 @@ export class Aircraft {
   crashed: string | null = null;
   onGround = true;
   wheelLoad: number[];
+  /** actual flap deflection per side (deg, left / right) – follows the selector at actuator speed */
+  flapDeg: [number, number] = [0, 0];
+  dmg: Damage;
+  /** the airframe broke up in flight: the wreck falls until it hits the ground */
+  falling = false;
+  /** load factor along the vertical body axis (aerodynamic + thrust, g) */
+  nz = 1;
+  private simT = 0;
   // telemetry
   ias = 0; alpha = 0; beta = 0; stall = false; vs = 0; gForce = 1; touchdownVs = 0;
   /** inclinometer ball angle (rad, + = ball right), damped like the liquid-filled tube */
@@ -74,7 +101,11 @@ export class Aircraft {
   constructor(public A: AircraftParams) {
     this.eng = A.engines.map(() => ({ rpm: 0, running: false, starting: 0, failed: false, thrust: 0 }));
     this.wheelLoad = A.gear.map(() => 0);
+    this.dmg = new Damage(A);
   }
+  get flapMax() { return this.A.flaps[this.A.flaps.length - 1].deg; }
+  /** flap deflection per side as a fraction of full flap (for the visuals) */
+  get flapFrac(): [number, number] { return [this.flapDeg[0] / this.flapMax, this.flapDeg[1] / this.flapMax]; }
 
   // aggregate engine helpers (single-engine code paths)
   get rpm() { return Math.max(...this.eng.map((e) => e.rpm)); }
@@ -92,6 +123,8 @@ export class Aircraft {
     this.gearPos = 1;
     this.eng.forEach((e) => { e.failed = false; });
     this.onGround = true; this.wasOnGround = true;
+    this.flapDeg = [0, 0]; this.falling = false; this.nz = 1;
+    this.dmg.reset();
   }
 
   heading() { // degrees true
@@ -101,8 +134,9 @@ export class Aircraft {
   euler() { return new THREE.Euler().setFromQuaternion(this.quat, 'YXZ'); } // x pitch, z bank(-)
 
   step(dt: number, c: Controls, env: Env) {
-    if (this.crashed) return;
-    const A = this.A;
+    if (this.crashed) { if (this.falling) this.fall(dt, env); return; }
+    const A = this.A, dmg = this.dmg;
+    this.simT += dt;
     this.force.set(0, -A.mass * 9.81, 0);
     this.torque.set(0, 0, 0);
     qInv.copy(this.quat).invert();
@@ -131,7 +165,8 @@ export class Aircraft {
     });
 
     // ---- retractable gear ----
-    if (A.retractable) {
+    if (A.retractable && dmg.gearJammed) this.gearPos = 1;
+    else if (A.retractable) {
       const want = c.gearDown === false && !this.onGround ? 0 : 1;
       this.gearPos += clamp(want - this.gearPos, -dt / A.gearTime, dt / A.gearTime);
     }
@@ -143,15 +178,22 @@ export class Aircraft {
     const alpha = Math.atan2(-vb.y, -vb.z);
     const beta = V > 1 ? Math.asin(clamp(vb.x / V, -1, 1)) : 0;
     this.alpha = alpha; this.beta = beta;
-    const fl = A.flaps[c.flaps];
-    const cl0 = A.cl0 + fl.dCL, clMax = A.clMax + fl.dCLmax;
+    // flaps: each side runs to the selected setting unless jammed; a lost flap gives nothing
+    const want = A.flaps[c.flaps].deg;
+    for (let i = 0; i < 2; i++) {
+      if (dmg.flap[i] === 'ok') this.flapDeg[i] += clamp(want - this.flapDeg[i], -this.flapMax * dt / FLAP_TIME, this.flapMax * dt / FLAP_TIME);
+      else if (dmg.flap[i] === 'gone') this.flapDeg[i] = 0;
+    }
+    flapAt(A, this.flapDeg[0], flL); flapAt(A, this.flapDeg[1], flR);
+    const fl = { dCL: (flL.dCL + flR.dCL) / 2, dCLmax: (flL.dCLmax + flR.dCLmax) / 2, dCD: (flL.dCD + flR.dCD) / 2, dCm: (flL.dCm + flR.dCm) / 2 };
+    const cl0 = A.cl0 + fl.dCL, clMax = A.clMax + fl.dCLmax - 0.15 * dmg.bent;
     const aStall = (clMax - cl0) / A.clAlpha;
     let CL: number;
     if (alpha > aStall) CL = Math.max(clMax - (alpha - aStall) * 3.2, 1.05 * Math.sin(2 * alpha), 0.55 * Math.sin(2 * alpha));
     else if (alpha < -0.22) CL = Math.min(cl0 - 0.22 * A.clAlpha + (alpha + 0.22) * 2.5, 1.05 * Math.sin(2 * alpha));
     else CL = cl0 + A.clAlpha * alpha;
     this.stall = alpha > aStall - 0.035 && V > 8;
-    const CD = A.cd0 + fl.dCD + A.gearDrag * gearOut + A.k * CL * CL + 1.1 * Math.sin(alpha) ** 2;
+    const CD = A.cd0 + fl.dCD + A.gearDrag * gearOut + 0.012 * dmg.bent + (dmg.gearJammed ? 0.006 : 0) + A.k * CL * CL + 1.1 * Math.sin(alpha) ** 2;
     const CY = A.cyBeta * beta;
     if (V > 0.5) {
       const vh = v2.copy(vb).divideScalar(V);
@@ -165,16 +207,22 @@ export class Aircraft {
     const ph = p * A.b / (2 * Vm), qh = q * A.c / (2 * Vm), rh = r * A.b / (2 * Vm);
     const qTail = qbar + A.propWash * thrustSum;
     const stalledRoll = this.stall && !this.onGround ? 0.06 * Math.sign(beta || 0.01) + 0.02 * Math.sin(performance.now() / 300) : 0;
-    const Cl = A.clBeta * beta + A.clp * ph + A.clr * rh + A.clDa * c.aileron + stalledRoll;
-    const Cm = A.cm0 + fl.dCm + A.cmAlpha * clamp(alpha, -0.5, 0.5) + A.cmq * qh;
-    const CmCtl = A.cmDe * (c.elevator + c.trim * 0.35);
-    const Cn = A.cnBeta * beta + A.cnr * rh + A.cnp * ph + A.cnDa * c.aileron;
-    const CnCtl = A.cnDr * c.rudder;
+    // damage: split flaps roll / yaw towards the side with less flap, bent wings roll, lost surfaces lose authority
+    const shake = dmg.buffet * (V > 10 ? 1 : 0);
+    const dmgRoll = 0.11 * (flL.dCL - flR.dCL) + 0.004 * dmg.bent * dmg.bentSide + 0.005 * shake * Math.sin(this.simT * 29 + 1);
+    const Cl = A.clBeta * beta + A.clp * ph + A.clr * rh + A.clDa * dmg.ail * c.aileron + stalledRoll + dmgRoll;
+    const Cm = A.cm0 + fl.dCm + A.cmAlpha * clamp(alpha, -0.5, 0.5) + A.cmq * qh + 0.008 * shake * Math.sin(this.simT * 37);
+    const CmCtl = A.cmDe * dmg.elev * (c.elevator + c.trim * 0.35);
+    const Cn = A.cnBeta * (dmg.gone.has('rudder') ? 0.85 : 1) * beta + A.cnr * rh + A.cnp * ph + A.cnDa * dmg.ail * c.aileron - 0.11 * (flL.dCD - flR.dCD);
+    const CnCtl = A.cnDr * dmg.rud * c.rudder;
     const Lm = qbar * A.S * A.b * Cl;
     const Mm = qbar * A.S * A.c * Cm + qTail * A.S * A.c * CmCtl;
     const Nm = qbar * A.S * A.b * Cn + qTail * A.S * A.b * CnCtl - torqueYaw;
     this.torque.x += Mm; this.torque.y += -Nm; this.torque.z += -Lm;
     this.torque.addScaledVector(this.omega, -60); // tiny structural damping
+    // load factor felt by the airframe (everything but gravity and the wheels)
+    const fa = v3.copy(this.force).setY(this.force.y + A.mass * 9.81).applyQuaternion(qInv);
+    this.nz = fa.y / (A.mass * 9.81);
 
     // ---- ground contact ----
     let contact = false;
@@ -231,6 +279,31 @@ export class Aircraft {
     if (contact && !this.wasOnGround) this.touchdownVs = -this.vel.y;
     this.onGround = contact;
     this.wasOnGround = contact;
+
+    // ---- damage from overspeed / over-g ----
+    dmg.update(dt, {
+      iasKt: this.ias * 1.944, nz: this.nz, onGround: contact, flapFrac: this.flapFrac, flapDeg: this.flapDeg,
+      gearPos: A.retractable ? this.gearPos : 0, aileron: c.aileron, rudder: c.rudder,
+    });
+    if (dmg.breakup) {
+      // the wings are gone: what is left tumbles down
+      this.crashed = dmg.breakup; this.falling = true; this.running = false;
+      this.omega.set((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 1.5, (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random() * 2));
+    }
+  }
+
+  /** Ballistic fall of the wreck after an in-flight breakup (no lift, tumbling). */
+  private fall(dt: number, env: Env) {
+    this.vel.y -= 9.81 * dt;
+    const sp = this.vel.length();
+    this.vel.multiplyScalar(Math.max(0, 1 - (9.81 / (55 * 55)) * sp * dt)); // terminal speed ~55 m/s
+    this.pos.addScaledVector(this.vel, dt);
+    const w = this.omega;
+    qTmp.set(w.x * dt * 0.5, w.y * dt * 0.5, w.z * dt * 0.5, 0).premultiply(this.quat);
+    this.quat.set(this.quat.x + qTmp.x, this.quat.y + qTmp.y, this.quat.z + qTmp.z, this.quat.w + qTmp.w).normalize();
+    this.ias = sp; this.vs = this.vel.y;
+    const g = env.heightAt(this.pos.x, this.pos.z);
+    if (this.pos.y < g + 0.8) { this.pos.y = g + 0.8; this.vel.set(0, 0, 0); this.omega.set(0, 0, 0); this.falling = false; }
   }
 
   private addBodyForce(fx: number, fy: number, fz: number, px: number, py: number, pz: number) {

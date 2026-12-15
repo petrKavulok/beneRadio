@@ -2,7 +2,8 @@
 // twin props, control surfaces, retractable gear with doors, optional mission equipment.
 import * as THREE from 'three';
 import { parseAC, buildAC } from './ac3d';
-import type { AircraftVisual } from './visuals';
+import { flutterDeg, type AircraftVisual } from './visuals';
+import type { Part } from '../sim/damage';
 import { P2006T, P2006T_SHIFT as SHIFT } from '../sim/p2006t';
 import { makeMilitaryLivery } from './military';
 
@@ -96,7 +97,12 @@ export async function p2006tVisual(livery = 'CZ-Military', reg = '0731'): Promis
   root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial; m.castShadow = !mat.transparent; } });
   const part = (n: string) => root.getObjectByName(n);
   const mission = ['turretbase', 'turretball', 'FLIRvitre', 'SATCOM', 'Seaspray'].map(part).filter(Boolean) as THREE.Object3D[];
-  let spinL = 0, spinR = 0, roll = 0, flapPos = 0, gearShown = 1;
+  let spinL = 0, spinR = 0, roll = 0, flapL = 0, flapR = 0, gearShown = 1, tt = 0;
+  const PARTS: Record<Part, string[]> = {
+    flapL: ['voletG'], flapR: ['voletD'], ailL: ['aileronG'], ailR: ['aileronD'], elevator: ['ailes2'], rudder: ['direction'],
+    gearDoors: ['portetrainG', 'portetrainD', 'porteAG', 'porteAD', 'porteA'],
+    wings: ['ailes', 'aileronG', 'aileronD', 'voletG', 'voletD', 'moteurs', 'echappement', 'heliceG', 'heliceD', 'bolG', 'bolD', 'propdiscG', 'propdiscD', 'propblurG', 'propblurD'],
+  };
 
   const base = L.tex.get('texture.png')!;
   const v: AircraftVisual & { gear: (g: number) => void } = {
@@ -104,11 +110,14 @@ export async function p2006tVisual(livery = 'CZ-Military', reg = '0731'): Promis
     gear(g: number) { gearShown = g; },
     animate(c, rpm, dt, gs, cockpit, extra) {
       const g = extra?.gearPos ?? gearShown;
-      set(elev, -c.elevator * 15 - c.trim * 3);
-      set(rud, c.rudder * 15);
-      set(ailL, c.aileron * 15); set(ailR, -c.aileron * 15);
-      flapPos += (([0, 15, 35][c.flaps] / 35) - flapPos) * Math.min(1, dt * 0.8);
-      set(flL, flapPos * 35); set(flR, flapPos * 35);
+      tt += dt;
+      const bf = extra?.buffet ?? 0;
+      set(elev, -c.elevator * 15 - c.trim * 3 + flutterDeg(bf, tt, 1));
+      set(rud, c.rudder * 15 + flutterDeg(bf, tt, 2));
+      set(ailL, c.aileron * 15 + flutterDeg(bf, tt, 3)); set(ailR, -c.aileron * 15 + flutterDeg(bf, tt, 4));
+      if (extra?.flaps) [flapL, flapR] = extra.flaps;
+      else { flapL += (([0, 15, 35][c.flaps] / 35) - flapL) * Math.min(1, dt * 0.8); flapR = flapL; }
+      set(flL, flapL * 35); set(flR, flapR * 35);
       // gear retraction (g: 1 down, 0 up) and doors
       set(noseLeg, 105 * (1 - g)); set(legL, 90 * (1 - g)); set(legR, -90 * (1 - g));
       set(doorN, 60 * clamp01(g / 0.1)); set(doorNL, -100 * clamp01(g / 0.1)); set(doorNR, 100 * clamp01(g / 0.1));
@@ -137,6 +146,7 @@ export async function p2006tVisual(livery = 'CZ-Military', reg = '0731'): Promis
         }
       }));
     },
+    parts: (p) => PARTS[p].map(part).filter((o): o is THREE.Object3D => !!o),
     clone: () => { throw new Error('use p2006tVisual()'); },
   };
   v.setLivery(livery);

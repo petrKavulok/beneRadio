@@ -55,7 +55,7 @@ export class Hud {
     return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] as const;
   }
 
-  draw(cam: THREE.PerspectiveCamera, labels: boolean, target: P2 | null, a: AcState, nav: NavInfo | null = null) {
+  draw(cam: THREE.PerspectiveCamera, labels: boolean, target: P2 | null, a: AcState, nav: NavInfo | null = null, warnings: string[] = []) {
     const dpr = Math.min(devicePixelRatio, 2);
     if (this.cv.width !== innerWidth * dpr || this.cv.height !== innerHeight * dpr) { this.cv.width = innerWidth * dpr; this.cv.height = innerHeight * dpr; }
     const g = this.g;
@@ -86,6 +86,18 @@ export class Hud {
       }
     }
     if (nav) this.navMarker(cam, nav);
+    if (warnings.length && !a.crashed) {
+      // limit exceedances: flashing red banner under the radio strip
+      const on = Math.floor(performance.now() / 350) % 2 === 0;
+      const fs = Math.max(13, Math.min(20, innerWidth / 48));
+      g.font = `800 ${fs}px system-ui`; g.textBaseline = 'middle';
+      warnings.forEach((w, i) => {
+        const y = innerHeight * 0.4 + i * (fs + 12), wd = g.measureText('⚠ ' + w).width + 28;
+        g.fillStyle = on ? '#c8102ee6' : '#5a0a14d9';
+        g.beginPath(); g.roundRect(innerWidth / 2 - wd / 2, y - fs / 2 - 6, wd, fs + 12, 8); g.fill();
+        g.fillStyle = '#fff'; g.fillText('⚠ ' + w, innerWidth / 2, y + 1);
+      });
+    }
     if (a.crashed) {
       g.font = '700 34px system-ui'; g.fillStyle = '#ff5040'; g.textBaseline = 'middle';
       g.fillText('CRASH', innerWidth / 2, innerHeight * 0.35);

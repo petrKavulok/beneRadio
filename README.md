@@ -119,6 +119,23 @@ Pick the model and livery at the bottom left; the choice is saved in the browser
 Both models share the same physics. Moving surfaces, prop, wheels and nose-wheel steering are animated using the pivot data
 from FlightGear's `p2002.xml`.
 
+## Airframe damage
+
+Fly past the limits and things break (`src/sim/damage.ts`, test: `node --import tsx scripts/damage-test.ts`).
+Stress builds up over seconds, faster the further past the limit you are, so small exceedances are forgiven:
+
+- **Flaps above Vfe** buffet, then jam where they are, then tear off – each side has its own strength, so one usually goes
+  first and the aircraft rolls towards the side with less flap. The flaps now run at actuator speed, per side.
+- **Above Vne** the airframe shakes, flutter tears control surfaces off (ailerons, elevator, rudder), then it breaks up.
+- **Full rudder / aileron well above Va** can rip that surface off.
+- **Load factor** beyond the limit load (P2002 +4 / −2 g, P2006T +3.8 / −1.78 g) bends the wings for good (more drag,
+  earlier stall, a slight roll); 1.5× the limit (ultimate load) breaks them.
+- **P2006T gear out above Vle (122 kt):** the doors tear off and the gear jams down.
+
+Broken parts come off the model as debris and fall away (`src/models/debris.ts`). After a breakup the wreck tumbles to
+the ground. Red warnings show while a limit is exceeded; each failure appears in the radio strip and the debrief, and the
+flap indicator shows JAM / GONE. Limits per type are `limits` in the aircraft params (defaults for types without them).
+
 ## Airfield ground
 
 Inside the aerodrome boundary the aerial photo is replaced by painted ground (`src/world/airfield-ground.ts`):

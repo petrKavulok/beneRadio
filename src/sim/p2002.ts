@@ -39,6 +39,7 @@ export const P2002: AircraftParams = {
   restHeight: 1.16, restPitch: 0,
   eye: new THREE.Vector3(-0.3, 0.42, -0.15),
   speeds: { vs0: 42, vs1: 47, vr: 50, vx: 60, vy: 66, vfe: 70, vno: 110, vne: 145, approach: 60, whiteTop: 70 },
+  limits: { va: 96, n: [4, -2] },
 };
 
 /** Procedural low-poly P2002 Sierra (low wing, fixed tricycle gear, bubble canopy). */

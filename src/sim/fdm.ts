@@ -42,9 +42,14 @@ export interface AircraftParams {
   retractable: boolean; gearDrag: number; gearTime: number;
   restHeight: number; restPitch: number;
   eye: THREE.Vector3;
-  speeds: { vs0: number; vs1: number; vr: number; vx: number; vy: number; vfe: number; vno: number; vne: number; approach: number; vmc?: number; vyse?: number; whiteTop: number };
-  /** structural limits: manoeuvring speed, gear extended speed (kt), limit load factors (+/-) */
-  limits?: { va: number; vle?: number; n?: readonly [number, number] };
+  /** KIAS from the flight manual. vfe = flaps full, vfeTo = flaps T/O (defaults to vfe). */
+  speeds: { vs0: number; vs1: number; vr: number; vx: number; vy: number; vfe: number; vfeTo?: number; vno: number; vne: number; approach: number; vmc?: number; vyse?: number; whiteTop: number };
+  /** structural limits: manoeuvring speed, gear extended speed (kt), limit load factors (+/-),
+   *  and with flaps extended */
+  limits?: { va: number; vle?: number; n?: readonly [number, number]; nFlaps?: readonly [number, number] };
+  /** The airspeed indicator reads this fraction low near the stall (pitot/static position error at
+   *  high angle of attack) – why the AFM stall speeds in KIAS are lower than in KCAS. */
+  asiErr?: number;
 }
 
 export interface EngineState { rpm: number; running: boolean; starting: number; failed: boolean; thrust: number }
@@ -88,7 +93,8 @@ export class Aircraft {
   nz = 1;
   private simT = 0;
   // telemetry
-  ias = 0; alpha = 0; beta = 0; stall = false; vs = 0; gForce = 1; touchdownVs = 0;
+  /** indicated airspeed (what the ASI shows) and calibrated airspeed (for the structure), m/s */
+  ias = 0; cas = 0; alpha = 0; beta = 0; stall = false; vs = 0; gForce = 1; touchdownVs = 0;
   /** inclinometer ball angle (rad, + = ball right), damped like the liquid-filled tube */
   ball = 0;
   /** turn coordinator gyro output (deg/s, + = right), canted 30° so it also senses roll rate */
@@ -273,7 +279,8 @@ export class Aircraft {
     this.quat.set(this.quat.x + qTmp.x, this.quat.y + qTmp.y, this.quat.z + qTmp.z, this.quat.w + qTmp.w).normalize();
 
     // telemetry
-    this.ias = Math.max(0, -vb.z) * Math.sqrt(rho / 1.225);
+    this.cas = Math.max(0, -vb.z) * Math.sqrt(rho / 1.225);
+    this.ias = this.cas * (1 - (A.asiErr ?? 0) * clamp((this.alpha - 0.05) / 0.15, 0, 1));
     this.vs = this.vel.y;
     this.gForce = acc.y / 9.81 + 1;
     if (contact && !this.wasOnGround) this.touchdownVs = -this.vel.y;
@@ -282,7 +289,7 @@ export class Aircraft {
 
     // ---- damage from overspeed / over-g ----
     dmg.update(dt, {
-      iasKt: this.ias * 1.944, nz: this.nz, onGround: contact, flapFrac: this.flapFrac, flapDeg: this.flapDeg,
+      iasKt: this.cas * 1.944, nz: this.nz, onGround: contact, flapFrac: this.flapFrac, flapDeg: this.flapDeg,
       gearPos: A.retractable ? this.gearPos : 0, aileron: c.aileron, rudder: c.rudder,
     });
     if (dmg.breakup) {
@@ -301,7 +308,7 @@ export class Aircraft {
     const w = this.omega;
     qTmp.set(w.x * dt * 0.5, w.y * dt * 0.5, w.z * dt * 0.5, 0).premultiply(this.quat);
     this.quat.set(this.quat.x + qTmp.x, this.quat.y + qTmp.y, this.quat.z + qTmp.z, this.quat.w + qTmp.w).normalize();
-    this.ias = sp; this.vs = this.vel.y;
+    this.ias = this.cas = sp; this.vs = this.vel.y;
     const g = env.heightAt(this.pos.x, this.pos.z);
     if (this.pos.y < g + 0.8) { this.pos.y = g + 0.8; this.vel.set(0, 0, 0); this.omega.set(0, 0, 0); this.falling = false; }
   }

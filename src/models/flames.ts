@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 
 const N = 2048, K = N / 1932; // layout measured on a 1932-px preview of the atlas
-const SKIP = new Set(['roueA', 'roueG', 'roueD', 'helice', 'propdisc', 'propblur', 'echappe', 'antennes', 'trous', 'troucacheA', 'troucacheG', 'troucacheD', 'axeA', 'marchepieds']);
+const SKIP = new Set(['roueA', 'roueG', 'roueD', 'helice', 'propdisc', 'propblur', 'echappe', 'antennes', 'trous', 'trousAiles', 'troucacheA', 'troucacheG', 'troucacheD', 'axeA', 'marchepieds']);
 
 function rng(seed: number) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 

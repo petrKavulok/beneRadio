@@ -161,3 +161,47 @@ function buildPoly(o: AcObj, m: THREE.Matrix4, off: THREE.Vector3, material: (mi
   mesh.receiveShadow = true;
   return mesh;
 }
+
+/** Move the triangles of `mesh` whose centre passes `take` into a new mesh named `name`
+ *  (same materials), e.g. to break the wing part of a mesh that also covers the fuselage. */
+export function splitMesh(mesh: THREE.Mesh, name: string, take: (c: THREE.Vector3) => boolean) {
+  const g = mesh.geometry, P = g.getAttribute('position'), N = g.getAttribute('normal'), U = g.getAttribute('uv');
+  const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  const groups = g.groups.length ? g.groups : [{ start: 0, count: P.count, materialIndex: 0 }];
+  const parts = [{ geo: new THREE.BufferGeometry(), pos: [] as number[], nor: [] as number[], uv: [] as number[], mi: [] as number[] }, { geo: new THREE.BufferGeometry(), pos: [] as number[], nor: [] as number[], uv: [] as number[], mi: [] as number[] }];
+  const c = new THREE.Vector3();
+  const all = [0, 0];
+  for (const gr of groups) {
+    const bucket = [[] as number[], [] as number[]];
+    for (let i = gr.start; i < gr.start + gr.count; i += 3) {
+      c.set(0, 0, 0);
+      for (let k = 0; k < 3; k++) c.x += P.getX(i + k) / 3, c.y += P.getY(i + k) / 3, c.z += P.getZ(i + k) / 3;
+      const w = take(c) ? 1 : 0;
+      bucket[w].push(i); all[w]++;
+    }
+    bucket.forEach((tris, w) => {
+      if (!tris.length) return;
+      const o = parts[w];
+      o.geo.addGroup(o.pos.length / 3, tris.length * 3, o.mi.length); o.mi.push(gr.materialIndex ?? 0);
+      for (const i of tris) for (let k = i; k < i + 3; k++) {
+        o.pos.push(P.getX(k), P.getY(k), P.getZ(k)); o.nor.push(N.getX(k), N.getY(k), N.getZ(k)); o.uv.push(U.getX(k), U.getY(k));
+      }
+    });
+  }
+  if (!all[1]) return null;                       // nothing to take
+  if (!all[0]) { mesh.name = name; return mesh; } // everything goes: just rename
+  const [rest, cut] = parts.map((o) => {
+    o.geo.setAttribute('position', new THREE.Float32BufferAttribute(o.pos, 3));
+    o.geo.setAttribute('normal', new THREE.Float32BufferAttribute(o.nor, 3));
+    o.geo.setAttribute('uv', new THREE.Float32BufferAttribute(o.uv, 2));
+    o.geo.computeBoundingSphere();
+    return { geo: o.geo, mat: o.mi.map((i) => mats[i]) };
+  });
+  g.dispose();
+  mesh.geometry = rest.geo; mesh.material = rest.mat.length === 1 ? rest.mat[0] : rest.mat;
+  const m = new THREE.Mesh(cut.geo, cut.mat.length === 1 ? cut.mat[0] : cut.mat);
+  m.name = name; m.position.copy(mesh.position); m.quaternion.copy(mesh.quaternion); m.scale.copy(mesh.scale);
+  m.castShadow = mesh.castShadow; m.receiveShadow = mesh.receiveShadow;
+  mesh.parent?.add(m);
+  return m;
+}

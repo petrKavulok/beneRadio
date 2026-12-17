@@ -12,7 +12,13 @@ export interface DamageEvent { text: string; part?: Part; fatal?: boolean }
 /** Structural limits; defaults for types that don't give their own. */
 export function limitsOf(A: AircraftParams) {
   const L = A.limits;
-  return { va: L?.va ?? Math.round(A.speeds.vne * 0.66), vle: L?.vle ?? null, n: L?.n ?? [3.8, -1.52] as const };
+  const fTo = A.flaps.length > 2 ? A.flaps[1].deg : A.flaps[A.flaps.length - 1].deg;
+  return {
+    va: L?.va ?? Math.round(A.speeds.vne * 0.66), vle: L?.vle ?? null, n: L?.n ?? [3.8, -1.52] as const,
+    nFlaps: L?.nFlaps ?? null,
+    /** Vfe for a flap deflection: up to the T/O setting the (higher) T/O limit, beyond it the full-flap one */
+    vfe: (deg: number) => (deg <= fTo + 0.5 ? A.speeds.vfeTo ?? A.speeds.vfe : A.speeds.vfe),
+  };
 }
 
 export interface DamageInput {
@@ -108,26 +114,35 @@ export class Damage {
     this.warnings = [];
     this.buffet = 0;
 
-    // ---- flaps beyond Vfe: buffet, then jam, then torn off ----
-    const exF = (ias - sp.vfe) / sp.vfe;
-    let flapOver = false;
+    // ---- flaps beyond Vfe (T/O or full limit, per side), or pulled past the flaps-out g limit:
+    //      buffet, then jam, then torn off ----
+    const g = (this.nzf += (s.onGround ? 1 - this.nzf : (s.nz - this.nzf) * Math.min(1, dt / 0.12)));
+    const nF = lim.nFlaps;
+    let flapLim = Infinity, flapG = false;
     for (let i = 0; i < 2; i++) {
       if (this.flap[i] === 'gone' || s.flapFrac[i] < 0.04) { this.flapStress[i] = Math.max(0, this.flapStress[i] - dt * 0.2); continue; }
-      if (exF <= 0) continue;
-      flapOver = true;
-      this.buffet = Math.max(this.buffet, Math.min(0.5, exF * 3) * s.flapFrac[i]);
-      const r = (Math.max(0, exF - 0.04) / 0.08) ** 2 * (0.15 + 0.85 * s.flapFrac[i]) / this.flapStrength[i]; // a barely-out flap carries little load
+      const vfe = lim.vfe(s.flapDeg[i]);
+      const exF = (ias - vfe) / vfe;
+      const exG = !nF || s.onGround ? 0 : g > nF[0] ? (g - nF[0]) / nF[0] : g < nF[1] ? (nF[1] - g) / 2 : 0;
+      if (exF > 0) flapLim = Math.min(flapLim, vfe);
+      if (exG > 0) flapG = true;
+      if (exF <= 0 && exG <= 0) continue;
+      this.buffet = Math.max(this.buffet, Math.min(0.5, Math.max(exF, 0) * 3) * s.flapFrac[i]);
+      const load = (0.15 + 0.85 * s.flapFrac[i]) / this.flapStrength[i]; // a barely-out flap carries little load
+      const r = ((Math.max(0, exF - 0.04) / 0.08) ** 2 + (exG / 0.15) ** 2) * load;
       this.flapStress[i] += r * dt;
+      const why = exF > 0 ? `flown at ${KT(ias)} kt with flaps ${Math.round(s.flapDeg[i])}° (Vfe ${vfe} kt)` : `pulled ${g.toFixed(1)} g with flaps out (limit ${nF![0]} g)`;
       if (this.flap[i] === 'ok' && this.flapStress[i] > 5) {
         this.flap[i] = 'jammed';
-        this.add(`${SIDE[i]} flap jammed at ${Math.round(s.flapDeg[i])}° – flown at ${KT(ias)} kt with flaps out (Vfe ${sp.vfe} kt)`);
+        this.add(`${SIDE[i]} flap jammed at ${Math.round(s.flapDeg[i])}° – ${why}`);
       }
       if (this.flapStress[i] > 12 || (exF > 0.4 && s.flapFrac[i] > 0.3)) {
         this.flap[i] = 'gone';
-        this.add(`${SIDE[i]} flap torn off at ${KT(ias)} kt (Vfe ${sp.vfe} kt)`, i === 0 ? 'flapL' : 'flapR');
+        this.add(`${SIDE[i]} flap torn off – ${why}`, i === 0 ? 'flapL' : 'flapR');
       }
     }
-    if (flapOver) this.warnings.push(`FLAP OVERSPEED – flaps up or slow below ${sp.vfe} kt`);
+    if (flapLim < Infinity) this.warnings.push(`FLAP OVERSPEED – flaps up or slow below ${flapLim} kt`);
+    if (flapG) this.warnings.push(`OVER-G WITH FLAPS ${g.toFixed(1)} g – limit ${nF![0]} g with flaps out`);
 
     // ---- retractable gear beyond Vle: doors torn off, gear jams down ----
     if (lim.vle && !this.gearJammed && s.gearPos > 0.05 && !s.onGround) {
@@ -170,9 +185,7 @@ export class Damage {
 
     // ---- load factor: limit load bends the wings, ultimate load (1.5 x limit) breaks them ----
     if (!s.onGround) {
-      this.nzf += (s.nz - this.nzf) * Math.min(1, dt / 0.12);
       const [nP, nN] = lim.n;
-      const g = this.nzf;
       const over = g > nP ? (g - nP) / (0.5 * nP) : g < nN ? (g - nN) / (0.5 * nN) : 0;
       if (over > 0) {
         this.warnings.push(`OVER-G ${g.toFixed(1)} g – limit ${nP} / ${nN} g`);
@@ -183,6 +196,6 @@ export class Damage {
           if (first) this.add(`Wings overstressed at ${g.toFixed(1)} g (limit ${g > 0 ? nP : nN} g) – permanently bent`);
         }
       }
-    } else this.nzf = 1;
+    }
   }
 }

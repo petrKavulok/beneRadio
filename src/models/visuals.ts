@@ -1,6 +1,6 @@
 // Aircraft visuals the user can choose between: detailed FlightGear P2002 or the original simple model.
 import * as THREE from 'three';
-import { parseAC, buildAC } from './ac3d';
+import { parseAC, buildAC, splitMesh } from './ac3d';
 import { buildP2002Model, animateModel } from '../sim/p2002';
 import { Controls } from '../sim/fdm';
 import type { Part } from '../sim/damage';
@@ -143,6 +143,13 @@ export async function detailedVisual(livery = 'Default'): Promise<AircraftVisual
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
   const ext = root.children[0];
   for (const m of meshes) if (m.parent === ext) { ext.remove(m); root.add(m); }
+  // 'trous' (dark seams/gaps) and 'vitres' (glass, incl. the landing-light lens) span fuselage and
+  // wings: give their wing parts their own meshes so they leave with the wings on a breakup instead
+  // of hanging in the air as a leading-edge outline
+  for (const n of ['trous', 'vitres']) {
+    const m = root.getObjectByName(n) as THREE.Mesh | undefined;
+    if (m) splitMesh(m, `${n}Ailes`, (c) => Math.abs(c.x) > 0.6);
+  }
 
   // Animated parts (centres/axes from the FlightGear p2002.xml)
   const prop = pivot(root, ['propdisc', 'propblur', 'helice', 'bol'], fg(-3.06552, 0, -0.04161), fg(-1, 0, 0).sub(fg(0, 0, 0)));
@@ -170,7 +177,7 @@ export async function detailedVisual(livery = 'Default'): Promise<AircraftVisual
   const parts = (n: string) => root.getObjectByName(n);
   const PARTS: Record<Part, string[]> = {
     flapL: ['voletG'], flapR: ['voletD'], ailL: ['aileronG'], ailR: ['aileronD'], elevator: ['profondeur'], rudder: ['direction'],
-    gearDoors: [], wings: ['ailes', 'aileronG', 'aileronD', 'voletG', 'voletD'],
+    gearDoors: [], wings: ['ailes', 'trousAiles', 'vitresAiles', 'aileronG', 'aileronD', 'voletG', 'voletD'],
   };
   const v: AircraftVisual = {
     root, eye: new THREE.Vector3(-0.26, 0.54, 0.22),

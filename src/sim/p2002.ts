@@ -38,8 +38,10 @@ export const P2002: AircraftParams = {
   ],
   restHeight: 1.16, restPitch: 0,
   eye: new THREE.Vector3(-0.3, 0.42, -0.15),
-  speeds: { vs0: 42, vs1: 47, vr: 50, vx: 60, vy: 66, vfe: 70, vno: 110, vne: 145, approach: 60, whiteTop: 70 },
-  limits: { va: 96, n: [4, -2] },
+  // KIAS, P2002JF flight manual (MTOW 620 kg)
+  speeds: { vs0: 33, vs1: 41, vr: 42, vx: 56, vy: 66, vfe: 69, vfeTo: 101, vno: 114, vne: 142, approach: 60, whiteTop: 69 },
+  limits: { va: 100, n: [4, -2] },
+  asiErr: 0.09, // stall ~45 KCAS clean reads 41 KIAS, as in the flight manual
 };
 
 /** Procedural low-poly P2002 Sierra (low wing, fixed tricycle gear, bubble canopy). */

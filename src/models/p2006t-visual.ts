@@ -1,7 +1,7 @@
 // Detailed Tecnam P2006T (MMA) from the FlightGear model by helijah (GPL):
 // twin props, control surfaces, retractable gear with doors, optional mission equipment.
 import * as THREE from 'three';
-import { parseAC, buildAC } from './ac3d';
+import { parseAC, buildAC, splitMesh } from './ac3d';
 import { flutterDeg, type AircraftVisual } from './visuals';
 import type { Part } from '../sim/damage';
 import { P2006T, P2006T_SHIFT as SHIFT } from '../sim/p2006t';
@@ -64,6 +64,12 @@ export async function p2006tVisual(livery = 'CZ-Military', reg = '0731'): Promis
   const root = new THREE.Group();
   const ext = buildAC(L.ext, { textures, offset: new THREE.Vector3(SHIFT, 0, 0), skip: (n) => n.startsWith('HDR') });
   for (const m of [...ext.children]) root.add(m);
+  // seams, glass and the landing light run out along the wings: split their wing parts off so a
+  // breakup takes them along (fuselage incl. gear sponsons is within |x| 0.91, the tail is aft of z 3)
+  for (const n of ['trous', 'vitres', 'lampes']) {
+    const m = root.getObjectByName(n) as THREE.Mesh | undefined;
+    if (m) splitMesh(m, `${n}Ailes`, (c) => Math.abs(c.x) > 0.95 && c.z < 3);
+  }
   const cabin = new THREE.Group();
   cabin.add(buildAC(L.int, { textures, offset: new THREE.Vector3(SHIFT, 0, 0), skip: (n) => n.startsWith('HDR') || n.toLowerCase().includes('vitre') }));
   cabin.add(buildAC(L.panel, { textures, offset: new THREE.Vector3(SHIFT - 2.74446, 0, -0.13289) }));
@@ -101,7 +107,7 @@ export async function p2006tVisual(livery = 'CZ-Military', reg = '0731'): Promis
   const PARTS: Record<Part, string[]> = {
     flapL: ['voletG'], flapR: ['voletD'], ailL: ['aileronG'], ailR: ['aileronD'], elevator: ['ailes2'], rudder: ['direction'],
     gearDoors: ['portetrainG', 'portetrainD', 'porteAG', 'porteAD', 'porteA'],
-    wings: ['ailes', 'aileronG', 'aileronD', 'voletG', 'voletD', 'moteurs', 'echappement', 'heliceG', 'heliceD', 'bolG', 'bolD', 'propdiscG', 'propdiscD', 'propblurG', 'propblurD'],
+    wings: ['ailes', 'trousAiles', 'vitresAiles', 'lampesAiles', 'aileronG', 'aileronD', 'voletG', 'voletD', 'moteurs', 'echappement', 'heliceG', 'heliceD', 'bolG', 'bolD', 'propdiscG', 'propdiscD', 'propblurG', 'propblurD'],
   };
 
   const base = L.tex.get('texture.png')!;
@@ -116,8 +122,8 @@ export async function p2006tVisual(livery = 'CZ-Military', reg = '0731'): Promis
       set(rud, c.rudder * 15 + flutterDeg(bf, tt, 2));
       set(ailL, c.aileron * 15 + flutterDeg(bf, tt, 3)); set(ailR, -c.aileron * 15 + flutterDeg(bf, tt, 4));
       if (extra?.flaps) [flapL, flapR] = extra.flaps;
-      else { flapL += (([0, 15, 35][c.flaps] / 35) - flapL) * Math.min(1, dt * 0.8); flapR = flapL; }
-      set(flL, flapL * 35); set(flR, flapR * 35);
+      else { flapL += (([0, 15, 40][c.flaps] / 40) - flapL) * Math.min(1, dt * 0.8); flapR = flapL; }
+      set(flL, flapL * 40); set(flR, flapR * 40);
       // gear retraction (g: 1 down, 0 up) and doors
       set(noseLeg, 105 * (1 - g)); set(legL, 90 * (1 - g)); set(legR, -90 * (1 - g));
       set(doorN, 60 * clamp01(g / 0.1)); set(doorNL, -100 * clamp01(g / 0.1)); set(doorNR, 100 * clamp01(g / 0.1));

@@ -2,7 +2,7 @@
 
 A browser flight sim for a flight school at **LKBE Benešov**. You start on the apron, taxi to the real
 holding points, fly a circuit over the real terrain and villages, land, and taxi back.
-The physics is roughly P2002-like and meant to be fun: lift-off at about 150 m, Vy about 66 kt, stall at about 47/40 kt (clean/full flaps).
+The physics is roughly P2002-like and meant to be fun: lift-off at about 150 m, Vy about 66 kt, stall at about 41/33 KIAS (clean/full flaps).
 It is not a certified training device.
 
 ## Run
@@ -125,12 +125,18 @@ Fly past the limits and things break (`src/sim/damage.ts`, test: `node --import 
 Stress builds up over seconds, faster the further past the limit you are, so small exceedances are forgiven:
 
 - **Flaps above Vfe** buffet, then jam where they are, then tear off – each side has its own strength, so one usually goes
-  first and the aircraft rolls towards the side with less flap. The flaps now run at actuator speed, per side.
+  first and the aircraft rolls towards the side with less flap. The flaps now run at actuator speed, per side. Up to the
+  T/O setting the T/O Vfe applies (P2002 101 kt, P2006T 122 kt), beyond it the full-flap one (69 / 93 kt).
+- **P2006T flaps out above +2 g** (the flaps-extended limit): the flaps jam or tear off.
 - **Above Vne** the airframe shakes, flutter tears control surfaces off (ailerons, elevator, rudder), then it breaks up.
 - **Full rudder / aileron well above Va** can rip that surface off.
 - **Load factor** beyond the limit load (P2002 +4 / −2 g, P2006T +3.8 / −1.78 g) bends the wings for good (more drag,
   earlier stall, a slight roll); 1.5× the limit (ultimate load) breaks them.
 - **P2006T gear out above Vle (122 kt):** the doors tear off and the gear jams down.
+
+Speeds and limits follow the flight manuals (P2002JF; P2006T with increased VLO/VLE, MTOW 1230 kg). The P2002 airspeed
+indicator reads low near the stall (`asiErr`, pitot/static error at high angle of attack), which is why its stall is
+41 KIAS clean / 33 KIAS full flaps while the wing itself stalls at about 45 / 37 KCAS.
 
 Broken parts come off the model as debris and fall away (`src/models/debris.ts`). After a breakup the wreck tumbles to
 the ground. Red warnings show while a limit is exceeded; each failure appears in the radio strip and the debrief, and the

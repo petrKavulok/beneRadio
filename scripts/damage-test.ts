@@ -45,7 +45,7 @@ function fly(a: Aircraft, c: Controls, secs: number, pitchCmd: (t: number) => nu
 
 for (const T of [P2002, P2006T]) {
   const sp = T.speeds, gearDown = T.retractable ? false : undefined;
-  console.log(`\n=== ${T.name} (Vfe ${sp.vfe}, Vne ${sp.vne}, Va ${T.limits?.va}, limits ${T.limits?.n})`);
+  console.log(`\n=== ${T.name} (Vfe ${sp.vfe} / T/O ${sp.vfeTo}, Vne ${sp.vne}, Va ${T.limits?.va}, limits ${T.limits?.n})`);
 
   console.log('- cruise at full power, 60 s');
   let a = airborne(T, sp.vno - 10);
@@ -58,9 +58,15 @@ for (const T of [P2002, P2006T]) {
     const r = fly(a, c, 20, () => null, () => { c.aileron = clamp((60 - bankDeg(a)) * 0.05 + a.omega.z * 0.5, -1, 1); c.elevator = clamp(-a.vs * 0.3 + 0.1, -1, 1); });
     check(!a.dmg.any && r.maxG > 1.6, `steep turn ok (max ${r.maxG.toFixed(1)} g, no damage)`); }
 
-  console.log('- forgot T/O flaps after take-off: level at full power');
-  a = airborne(T, sp.vfe - 5);
-  let r = fly(a, ctl({ throttle: 1, flaps: 1, gearDown }), 60, () => clamp(-a.vs * 1.5 + (1900 - a.pos.y) * 0.3, -10, 10));
+  const vfeTo = sp.vfeTo ?? sp.vfe;
+  console.log('- T/O flaps between the full-flap and the T/O Vfe, 30 s (allowed)');
+  a = airborne(T, (sp.vfe + vfeTo) / 2);
+  fly(a, ctl({ throttle: 0.6, flaps: 1, gearDown }), 30, () => clamp(-a.vs * 1.5 + (1900 - a.pos.y) * 0.3, -10, 10));
+  check(!a.dmg.any, `no damage with T/O flaps at ${Math.round((sp.vfe + vfeTo) / 2)} kt`);
+
+  console.log('- forgot T/O flaps: full-power descent at -12°');
+  a = airborne(T, vfeTo - 5);
+  let r = fly(a, ctl({ throttle: 1, flaps: 1, gearDown }), 40, () => -12);
   check(a.dmg.flap.some((f) => f !== 'ok'), `flaps damaged: ${a.dmg.flap.join(' / ')}`);
 
   console.log('- full flaps selected at Vfe + 25 kt, shallow descent');
@@ -68,10 +74,29 @@ for (const T of [P2002, P2006T]) {
   r = fly(a, ctl({ throttle: 1, flaps: 2, gearDown }), 20, () => -5);
   check(a.dmg.flap.some((f) => f === 'gone'), `flaps torn off: ${a.dmg.flap.join(' / ')}`);
 
-  console.log('- flaps T/O at Vfe + 5 kt, 15 s (small exceedance tolerated)');
-  a = airborne(T, sp.vfe + 5);
-  fly(a, ctl({ throttle: 0.35, flaps: 1, gearDown }), 15, () => 0);
+  console.log('- flaps T/O at T/O Vfe + 3 kt, 15 s (small exceedance tolerated)');
+  a = airborne(T, vfeTo + 3);
+  fly(a, ctl({ throttle: 0.6, flaps: 1, gearDown }), 15, () => 0);
   check(a.dmg.flap.every((f) => f === 'ok'), 'no flap damage just above Vfe');
+
+  console.log('- full flaps at Vfe - 5 kt, 15 s');
+  a = airborne(T, sp.vfe - 5);
+  fly(a, ctl({ throttle: 0.4, flaps: 2, gearDown }), 15, () => 0);
+  check(a.dmg.flap.every((f) => f === 'ok'), 'no flap damage below Vfe');
+
+  const nF = T.limits?.nFlaps;
+  if (nF) {
+    console.log(`- 45° turn with full flaps (1.4 g, limit ${nF[0]} g)`);
+    a = airborne(T, sp.vfe - 8);
+    { const c = ctl({ throttle: 1, flaps: 2, gearDown });
+      const r = fly(a, c, 20, () => null, () => { c.aileron = clamp((45 - bankDeg(a)) * 0.05 + a.omega.z * 0.5, -1, 1); c.elevator = clamp(-a.vs * 0.3 + 0.1, -1, 1); });
+      check(!a.dmg.any, `no damage (max ${r.maxG.toFixed(1)} g)`); }
+    console.log('- hard pull with T/O flaps below the T/O Vfe (beyond the flaps-out g limit)');
+    a = airborne(T, vfeTo - 8);
+    { const c = ctl({ throttle: 1, flaps: 1, gearDown });
+      const r = fly(a, c, 4, () => null, () => { c.elevator = a.dmg.flap.some((f) => f !== 'ok') ? 0 : 1; });
+      check(a.dmg.flap.some((f) => f !== 'ok') && a.dmg.bent === 0, `flaps damaged, wings fine (max ${r.maxG.toFixed(1)} g): ${a.dmg.summary().join(', ')}`); }
+  }
 
   console.log('- full power dive at -25° pitch (beyond Vne)');
   a = airborne(T, sp.vno);

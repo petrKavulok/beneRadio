@@ -30,9 +30,10 @@ Fun physics – roughly P2002-like, not a certified simulator.</p>
 <tr><td>H</td><td>This help</td></tr>
 <tr><td>🐞 Report</td><td>(bottom bar) Report a problem with the app – no account needed, device details are added automatically</td></tr>
 </table>
-<p><b>P2006T:</b> rotate 65 kt · Vy 83 · Vyse 82 (blue line) · Vmc 62 (red line) · approach 75 kt · Vfe 93. Engine failure: pitch for the blue line, rudder on the live engine, bank 3–5° towards it.</p>
-<p><b>P2002 speeds:</b> rotate 50 kt · Vx 60 · Vy 66 · approach 60 kt (flaps LDG) · Vfe 70 · Vne 145 · stall ~42–47 kt.
+<p><b>P2006T</b> (MTOW 1230 kg): rotate 65 kt · Vx 72 · Vy 84 · Vyse 84 (blue line) · Vmc 62 (red line) · final 85 kt (short runway 70–75) · Vfe 93 full / 122 T/O · Vle 122 · Vno 138 · Vne 171 · stall 66 / 54 kt. Engine failure: pitch for the blue line, rudder on the live engine, bank 3–5° towards it.</p>
+<p><b>P2002 speeds:</b> rotate 40–42 kt · Vx 56 · Vy 66 · climb 70 · final 60 kt (flaps LDG) · Vfe 69 full / 101 T/O · Vno 114 · Vne 142 · stall 41 / 33 kt.
 Circuit altitude 2460 ft AMSL (field 1322 ft). RWY 06 & 09 left-hand, 24 & 27 right-hand circuits.</p>
+<p><b>Respect the limits – the airframe can break:</b> flaps out above <b>Vfe</b> (the T/O limit up to T/O flaps, the full one beyond) buffet, then jam and tear off (one side first – the aircraft rolls). Above <b>Vne</b> flutter shakes control surfaces off and then breaks the aircraft up. Full rudder or aileron well above <b>Va</b> (P2002 100 kt, P2006T 122 kt) can rip the surface off. Pulling more than the limit load (P2002 +4 / −2 g, P2006T +3.8 / −1.8 g) bends the wings for good; 1.5× that breaks them. P2006T with flaps out: more than +2 g damages the flaps. P2006T gear out above <b>Vle 122 kt</b>: the doors go and the gear jams down. Red warnings on screen tell you when you are past a limit.</p>
 <p style="opacity:.7">Data: orthophoto &amp; DMR 5G elevation © ČÚZK (CC BY 4.0) · elevation tiles © Mapzen/Terrarium (AWS Open Data) · buildings, forests, places © OpenStreetMap contributors (ODbL), vector tiles OpenFreeMap · aerodrome chart: ŘLP ČR VFR Manual · Tecnam P2002 Sierra 3D model © Emmanuel Baranger (helijah), FlightGear FGAddon, GPL v2+.<br>Not for real-world navigation or training credit. Holding point positions are approximate.</p>
 <p>Press <b>H</b> to close.</p>
 `;

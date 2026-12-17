@@ -2,6 +2,8 @@
 export interface PanelData {
   iasKt: number; altFt: number; vsFpm: number; hdgMag: number; pitch: number; bank: number;
   turnRate: number; slip: number; rpm: number; throttle: number; flaps: number; trim: number;
+  /** flap fault shown instead of the setting (e.g. 'JAM', 'L GONE') */
+  flapFault?: string | null;
   parking: boolean; brakes: boolean; running: boolean; stall: boolean; qnh: number;
   stick: { x: number; y: number; rudder: number };
   speeds: { vs0: number; vs1: number; whiteTop: number; vno: number; vne: number; vmc?: number; vyse?: number };
@@ -237,7 +239,7 @@ export class Panel {
     // flaps / trim / throttle bars
     const bx = x + r * 1.35;
     this.text('FLAP', bx, y - r * 0.85, r * 0.12, '#aaa');
-    this.text(['UP', 'T/O', 'LDG'][d.flaps], bx, y - r * 0.62, r * 0.16, '#fff');
+    this.text(d.flapFault ?? ['UP', 'T/O', 'LDG'][d.flaps], bx, y - r * 0.62, r * (d.flapFault ? 0.13 : 0.16), d.flapFault ? '#ff5040' : '#fff');
     this.text('TRIM', bx, y - r * 0.32, r * 0.12, '#aaa');
     g.fillStyle = '#333'; g.fillRect(bx - 3, y - r * 0.2, 6, r * 0.5);
     g.fillStyle = '#ffb000'; g.fillRect(bx - 9, y + r * 0.05 - d.trim * r * 0.25 - 2, 18, 4);

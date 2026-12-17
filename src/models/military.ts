@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 
 const N = 2048;
-const SKIP = new Set(['roueA', 'roueG', 'roueD', 'heliceG', 'heliceD', 'propdiscG', 'propdiscD', 'propblurG', 'propblurD', 'echappement', 'trous', 'axeAB', 'axeAH', 'axeGB', 'axeGH', 'axeDB', 'axeDH', 'lampes']);
+const SKIP = new Set(['roueA', 'roueG', 'roueD', 'heliceG', 'heliceD', 'propdiscG', 'propdiscD', 'propblurG', 'propblurD', 'echappement', 'trous', 'trousAiles', 'axeAB', 'axeAH', 'axeGB', 'axeGH', 'axeDB', 'axeDH', 'lampes', 'lampesAiles']);
 const CZ_BLUE = '#11457e', CZ_RED = '#d7141a';
 
 interface Tri { p: THREE.Vector3[]; uv: THREE.Vector2[]; n: THREE.Vector3; name: string }
